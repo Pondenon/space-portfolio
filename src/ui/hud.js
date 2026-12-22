@@ -67,6 +67,8 @@ export function createHud({
   const minimapCanvas = document.getElementById('minimap-canvas');
   const mapCtx = minimapCanvas.getContext('2d');
 
+  const classicBtn = document.getElementById('hud-classic-btn');
+
   // Wire events
   focusButtons.forEach((btn) => {
     btn.addEventListener('click', (e) => {
@@ -144,6 +146,11 @@ export function createHud({
       const key = node.dataset.i18nTitle;
       if (t.navTitles[key]) node.title = t.navTitles[key];
     });
+
+    if (classicBtn) {
+        classicBtn.textContent = t.classicView;
+        classicBtn.title = t.classicViewTitle;
+    }
   }
 
   function renderGlobalLinks(linksData, lang) {

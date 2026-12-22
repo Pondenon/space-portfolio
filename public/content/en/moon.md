@@ -1,3 +1,6 @@
+<img src="/space-portfolio/images/profile.jpg" alt="Profile" class="profile-avatar" />
+
+
 # Home & Education
 
 Hi, I'm **Jeremy Venencie**, an AI & Data Science engineering student at **Toulouse INP – ENSEEIHT**, specializing in High-Performance Computing and Big Data (HPCBD).

@@ -179,6 +179,16 @@ export function createDrawer({ getLang, onToggleState }) {
       a.appendChild(iconWrap);
       a.appendChild(textWrap);
       a.appendChild(badge);
+
+      // Optional QR code image (e.g. LinkedIn)
+      if (item.qr) {
+        const qrImg = document.createElement('img');
+        qrImg.src = item.qr;
+        qrImg.alt = `${pickText(item.label, lang)} QR code`;
+        qrImg.className = 'link-qr';
+        a.appendChild(qrImg);
+      }
+      
       list.appendChild(a);
     });
 

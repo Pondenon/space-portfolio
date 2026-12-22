@@ -637,6 +637,26 @@ body {
   color: var(--accent);
 }
 
+.profile-avatar {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 210, 140, 0.5);
+  margin-bottom: 1rem;
+  display: block;
+}
+
+.link-qr {
+  width: 110px;
+  height: 110px;
+  border-radius: 8px;
+  background: #fff;
+  padding: 6px;
+  margin-top: 8px;
+  display: block;
+}
+
 /* ============================================================================
    EDIT YOUR SECTION TEXT APPEARANCE RIGHT HERE (.md-body)
    ============================================================================ */

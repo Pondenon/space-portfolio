@@ -106,7 +106,8 @@
             "en": "Connect for AI / Data Science / HPC internships",
             "fr": "Échanger autour de stages IA / Data Science / HPC"
           },
-          "url": "www.linkedin.com/in/jeremy-venencie"
+          "url": "www.linkedin.com/in/jeremy-venencie",
+          "qr" : "/space-portfolio/images/linkedin-qr.png"
         },
         {
           "icon": "email",

@@ -31,9 +31,12 @@ export const TRANSLATIONS = {
     loaderError: (files) =>
       `Could not load: ${files.join(', ')}. Check public/models/ and the browser Console.`,
 
-    badgeOrbit: 'Space Portfolio · Orbit View',
-    badgePilot: 'Space Portfolio · Flight Mode',
+    badgeOrbit: 'Orbit View',
+    badgePilot: 'Flight Mode',
     badgeRocketOrbit: (name) => `Orbiting ${name}`,
+
+    classicView: 'Classic View',
+    classicViewTitle: 'Switch to classic portfolio',
 
     hintOrbit: 'Drag to orbit · Scroll to zoom · Click a planet/satellite · I info · R reset · Click Gargantua for help',
     hintPilot: 'WASD/ZQSD/↑↓ thrust · C/Space altitude · V Up/Down · O orbit · L land · I info',
@@ -106,9 +109,12 @@ export const TRANSLATIONS = {
     loaderError: (files) =>
       `Impossible de charger : ${files.join(', ')}. Vérifiez public/models/ et la console.`,
 
-    badgeOrbit: 'E-Portfolio Spatial · Vue Orbite',
-    badgePilot: 'E-Portfolio Spatial · Mode Pilotage',
+    badgeOrbit: 'Vue Orbite',
+    badgePilot: 'Mode Pilotage',
     badgeRocketOrbit: (name) => `En orbite : ${name}`,
+
+    classicView: 'Vue Classique',
+    classicViewTitle: 'Passer au portfolio classique',
 
     hintOrbit: 'Glisser pour pivoter · Molette zoom · Cliquer une planète/satellite · I infos · R reset · Cliquer Gargantua pour l\'aide',
     hintPilot: 'ZQSD/WASD/↑↓ voler · C/Espace altitude · V Haut/Bas · O orbite · L atterrir · I infos',

@@ -1,3 +1,6 @@
+<img src="/space-portfolio/images/profile.jpg" alt="Profile" class="profile-avatar" />
+
+
 # Accueil & Formation
 
 Bonjour, je suis **Jeremy Venencie**, étudiant ingénieur en IA & Data Science à **Toulouse INP – ENSEEIHT**, spécialisé en Calcul Haute Performance et Big Data (HPCBD).
