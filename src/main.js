@@ -349,7 +349,7 @@ window.addEventListener('keydown', (e) => {
   }
 
   // Pressing W or Space in orbit mode jumps straight into flight (unless scrolling inside drawer)
-  if (!isPilotMode && (e.code === 'KeyW' || e.code === 'Space') && !e.target?.closest?.('#info-drawer')) {
+  if (!isPilotMode && (e.code === 'KeyW' || e.code === 'KeyZ' || e.code === 'ArrowUp' || e.code === 'Space') && !e.target?.closest?.('#info-drawer')) {
     if (!e.metaKey && !e.ctrlKey) {
       togglePilotMode();
       e.preventDefault();

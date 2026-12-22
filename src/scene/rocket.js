@@ -241,9 +241,9 @@ export function createRocketController({ scene, rocketModel, rocketFlame, moonPl
     }
 
     // Inputs via physical e.code (supports both QWERTY & French AZERTY automatically)
-    const fwd = keys.has('KeyW') || keys.has('ArrowUp');
-    const back = keys.has('KeyS') || keys.has('ArrowDown');
-    const left = keys.has('KeyA') || keys.has('ArrowLeft');
+    const fwd   = keys.has('KeyW') || keys.has('KeyZ') || keys.has('ArrowUp');
+    const back  = keys.has('KeyS') || keys.has('ArrowDown');
+    const left  = keys.has('KeyA') || keys.has('KeyQ') || keys.has('ArrowLeft');
     const right = keys.has('KeyD') || keys.has('ArrowRight');
     const climbKey = keys.has('Space') || keys.has('KeyE') || keys.has('PageUp') || touch.up;
     const diveKey = keys.has('KeyC') || keys.has('PageDown') || touch.down;

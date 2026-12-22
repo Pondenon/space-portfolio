@@ -48,7 +48,7 @@
         "en": "Open LinkedIn profile",
         "fr": "Ouvrir le profil LinkedIn"
       },
-      "url": "www.linkedin.com/in/jeremy-venencie"
+      "url": "https://www.linkedin.com/in/jeremy-venencie"
     },
     {
       "id": "email",
@@ -106,7 +106,7 @@
             "en": "Connect for AI / Data Science / HPC internships",
             "fr": "Échanger autour de stages IA / Data Science / HPC"
           },
-          "url": "www.linkedin.com/in/jeremy-venencie",
+          "url": "https://www.linkedin.com/in/jeremy-venencie",
           "qr" : "/space-portfolio/images/linkedin-qr.png"
         },
         {
