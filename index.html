@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Jeremy Venencie — 3D Space Portfolio (Phase 1)</title>
+    <title>Jeremy Venencie — 3D Space Portfolio</title>
   </head>
   <body>
     <canvas id="scene-canvas" aria-label="Interactive 3D Space Portfolio"></canvas>
@@ -11,37 +11,97 @@
     <!-- Loading Overlay -->
     <div id="loader" role="status" aria-live="polite">
       <div class="loader-card">
-        <p class="loader-kicker">PHASE 1 · ASSET CHECK</p>
-        <h1>Launching Orbit…</h1>
+        <p id="loader-kicker" class="loader-kicker">PHASE 2 · FLIGHT SYSTEMS</p>
+        <h1 id="loader-heading">Igniting Thrusters…</h1>
         <div class="progress-track">
           <div id="progress-bar" class="progress-fill"></div>
         </div>
         <div class="loader-meta">
-          <span id="loader-status">Preparing scene…</span>
+          <span id="loader-status">Preparing orbital scene…</span>
           <span id="loader-pct">0%</span>
         </div>
         <p id="loader-error" class="loader-error" hidden></p>
       </div>
     </div>
 
-    <!-- Minimal Phase 1 HUD -->
+    <!-- Top HUD -->
     <header class="hud-top">
-      <div class="hud-badge">
-        <span class="dot"></span>
-        <span>Space Portfolio · Phase 1 Inspector</span>
+      <div class="hud-left">
+        <div class="hud-badge">
+          <span id="mode-dot" class="dot"></span>
+          <span id="hud-mode-label">Space Portfolio · Orbit View</span>
+        </div>
+        <div id="proximity-pill" class="proximity-pill" hidden></div>
       </div>
-      <p class="hud-hint">Drag to orbit · Scroll to zoom · Right-drag to pan · R to reset</p>
+
+      <div class="hud-right">
+        <button id="hud-mode-btn" type="button" class="hud-action primary">
+          <span class="btn-icon" aria-hidden="true">▲</span>
+          <span id="hud-mode-btn-text">Fly Rocket</span>
+        </button>
+        <button id="hud-land-btn" type="button" class="hud-action" hidden>
+          <span id="hud-land-btn-text">Land on Moon</span>
+        </button>
+        <div class="lang-toggle" role="group" aria-label="Language selector">
+          <button id="lang-en" type="button" class="active" aria-pressed="true">EN</button>
+          <button id="lang-fr" type="button" aria-pressed="false">FR</button>
+        </div>
+      </div>
     </header>
 
-    <!-- 1-Click Focus Bar to Inspect Every Model -->
-    <nav id="focus-bar" class="focus-bar" aria-label="Focus camera on 3D assets">
-      <button data-focus="system" class="active">System</button>
-      <button data-focus="gargantua">Gargantua</button>
-      <button data-focus="moon">Moon + Rocket</button>
-      <button data-focus="forge">Forge World</button>
-      <button data-focus="experiences">Experiences</button>
-      <button data-focus="interests">Interests</button>
-      <button data-focus="satellite">Satellite</button>
+    <!-- Subtle Contextual Control Hint -->
+    <p id="hud-hint" class="hud-hint"></p>
+
+    <!-- Flight Telemetry (visible in Pilot mode only) -->
+    <div id="flight-hud" class="flight-hud" hidden>
+      <div class="telem-item">
+        <span id="lbl-speed" class="telem-label">SPD</span>
+        <span id="val-speed" class="telem-val">0</span>
+      </div>
+      <div class="telem-sep"></div>
+      <div class="telem-item">
+        <span id="lbl-alt" class="telem-label">DIST</span>
+        <span id="val-alt" class="telem-val">265 m</span>
+      </div>
+      <div id="boost-chip" class="boost-chip" hidden>BOOST</div>
+    </div>
+    <div id="hud-warning" class="hud-warning" hidden></div>
+
+    <!-- Bottom Focus Bar (exact requested order, starts active on System) -->
+    <nav id="focus-bar" class="focus-bar" aria-label="Navigate solar system">
+      <button type="button" data-focus="rocket" data-i18n="rocket" data-i18n-title="rocket">Rocket</button>
+      <button type="button" data-focus="system" class="active" data-i18n="system" data-i18n-title="system">System</button>
+
+      <div class="nav-divider" aria-hidden="true"></div>
+
+      <div class="nav-pair" data-pair="moon">
+        <button type="button" data-focus="moon" data-i18n="moon" data-i18n-title="moon">Moon</button>
+        <button type="button" data-focus="moonLinks" class="nav-link-chip" data-i18n-title="moonLinks">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93" />
+            <path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07" />
+          </svg>
+          <span data-i18n="moonLinks">Links</span>
+        </button>
+      </div>
+
+      <div class="nav-pair" data-pair="projects">
+        <button type="button" data-focus="projects" data-i18n="projects" data-i18n-title="projects">Projects</button>
+        <button type="button" data-focus="projectsLinks" class="nav-link-chip" data-i18n-title="projectsLinks">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93" />
+            <path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07" />
+          </svg>
+          <span data-i18n="projectsLinks">Links</span>
+        </button>
+      </div>
+
+      <button type="button" data-focus="experiences" data-i18n="experiences" data-i18n-title="experiences">Experiences</button>
+      <button type="button" data-focus="interests" data-i18n="interests" data-i18n-title="interests">Interests</button>
+
+      <div class="nav-divider" aria-hidden="true"></div>
+
+      <button type="button" data-focus="gargantua" data-i18n="gargantua" data-i18n-title="gargantua">Gargantua</button>
     </nav>
 
     <script type="module" src="/src/main.js"></script>
