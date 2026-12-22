@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jeremy Venencie — Portfolio</title>
+    <meta
+      name="description"
+      content="Classic portfolio view of Jeremy Venencie, AI & Data Science engineering student at Toulouse INP – ENSEEIHT (HPC & Big Data)."
+    />
+    <meta name="theme-color" content="#060a14" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23070b18'/%3E%3Cpath d='M32 10c7 10 10 20 10 30H22c0-10 3-20 10-30z' fill='%23f4f1ea'/%3E%3Cpath d='M32 10c4 6 7 12 8.6 18H23.4C25 22 28 16 32 10z' fill='%23cc1e1e'/%3E%3Cpath d='M22 36l-7 12 9-4zm20 0l7 12-9-4z' fill='%23cc1e1e'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <header class="site-header" id="site-header">
+      <div class="header-inner">
+        <a href="#top" class="brand" aria-label="Jeremy Venencie">
+          <svg class="brand-mark" width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="30" fill="#101a30" stroke="rgba(255,204,102,0.45)" stroke-width="2" />
+            <path d="M32 12c6.5 9.5 9.5 19 9.5 28H22.5c0-9 3-18.5 9.5-28z" fill="#f4f1ea" />
+            <path d="M32 12c3.8 5.5 6.5 11.2 8 16.5H24c1.5-5.3 4.2-11 8-16.5z" fill="#cc1e1e" />
+            <path d="M22.5 35l-6.5 11 8.5-3.5zm19 0l6.5 11-8.5-3.5z" fill="#cc1e1e" />
+          </svg>
+          <span>Jeremy Venencie</span>
+        </a>
+
+        <nav class="site-nav" id="site-nav" aria-label="Sections">
+          <a href="#education" data-str="navEducation">Education</a>
+          <a href="#projects" data-str="navProjects">Projects</a>
+          <a href="#experiences" data-str="navExperiences">Experiences</a>
+          <a href="#mobility" data-str="navMobility">Mobility</a>
+          <a href="#interests" data-str="navInterests">Interests</a>
+          <a href="#contact" data-str="navContact">Contact</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="./" class="btn-3d" id="btn-back-3d">
+            <span aria-hidden="true">▲</span>
+            <span data-str="backTo3d">3D View</span>
+          </a>
+
+          <div class="lang-toggle" role="group" aria-label="Language selector">
+            <button id="classic-lang-en" type="button" class="active" aria-pressed="true">EN</button>
+            <button id="classic-lang-fr" type="button" aria-pressed="false">FR</button>
+          </div>
+
+          <button
+            id="nav-toggle"
+            class="nav-toggle"
+            type="button"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="site-nav"
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="page-main">
+      <!-- Hero -->
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow" data-str="heroKicker">AI &amp; DATA SCIENCE · TOULOUSE INP – ENSEEIHT</p>
+          <h1 data-str="heroTitle">Hi, I'm Jeremy Venencie.</h1>
+          <p class="hero-lead" data-str="heroLead"></p>
+
+          <div id="hero-links" class="chip-row" aria-label="Quick profile links"></div>
+        </div>
+
+        <aside class="hero-side">
+          <div class="avatar-frame" id="avatar-frame">
+            <img id="profile-img" alt="Jeremy Venencie" />
+            <div class="avatar-fallback" id="avatar-fallback" hidden>JV</div>
+          </div>
+
+          <dl class="quick-facts" id="quick-facts"></dl>
+        </aside>
+      </section>
+
+      <!-- Education -->
+      <section id="education" class="section-block">
+        <div class="section-head">
+          <p class="section-kicker" data-str="eduKicker">ACADEMIC PATH</p>
+          <h2 data-str="eduTitle">Engineering Course</h2>
+        </div>
+
+        <div class="grid-two-asym">
+          <article class="card md-card">
+            <div id="md-moon" class="md-body"></div>
+          </article>
+
+          <aside class="card stack-card">
+            <h3 data-str="skillsHeading">Technical Stack</h3>
+            <div id="skills-tags" class="tag-cloud"></div>
+
+            <div class="stack-divider"></div>
+
+            <h3 data-str="languagesHeading">Spoken Languages</h3>
+            <ul id="spoken-languages" class="simple-list"></ul>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Projects -->
+      <section id="projects" class="section-block">
+        <div class="section-head">
+          <p class="section-kicker" data-str="projKicker">SOFTWARE &amp; ALGORITHMS</p>
+          <h2 data-str="projTitle">Projects</h2>
+        </div>
+
+        <article class="card md-card">
+          <div id="md-projects" class="md-body"></div>
+        </article>
+
+        <div id="project-cards" class="cards-grid" aria-label="GitHub project links"></div>
+      </section>
+
+      <!-- Experiences & Civic Engagement -->
+      <section id="experiences" class="section-block">
+        <div class="section-head">
+          <p class="section-kicker" data-str="expKicker">WORK &amp; VOLUNTEERING</p>
+          <h2 data-str="expTitle">Experiences &amp; Civic Engagement</h2>
+        </div>
+
+        <article class="card md-card">
+          <div id="md-experiences" class="md-body"></div>
+        </article>
+      </section>
+
+      <!-- Mobility Wishes (Classic-only) -->
+      <section id="mobility" class="section-block">
+        <div class="section-head section-head-row">
+          <div>
+            <p class="section-kicker" data-str="mobKicker">INTERNATIONAL OUTLOOK</p>
+            <h2 data-str="mobTitle">Mobility Wishes</h2>
+          </div>
+          <span class="classic-pill" data-str="classicOnlyBadge">Classic View Exclusive</span>
+        </div>
+
+        <article class="card md-card">
+          <div id="md-mobility" class="md-body"></div>
+        </article>
+
+        <div id="mobility-cards" class="cards-grid three-col"></div>
+      </section>
+
+      <!-- Interests -->
+      <section id="interests" class="section-block">
+        <div class="section-head">
+          <p class="section-kicker" data-str="intKicker">BEYOND ENGINEERING</p>
+          <h2 data-str="intTitle">Personal Interests</h2>
+        </div>
+
+        <article class="card md-card">
+          <div id="md-interests" class="md-body"></div>
+        </article>
+      </section>
+
+      <!-- Contact & Links -->
+      <section id="contact" class="section-block">
+        <div class="section-head">
+          <p class="section-kicker" data-str="contactKicker">GET IN TOUCH</p>
+          <h2 data-str="contactTitle">Links, Resume &amp; Contact</h2>
+        </div>
+
+        <div id="contact-layout" class="contact-layout">
+          <div id="contact-cards" class="contact-list"></div>
+          <div id="contact-qr-wrap" class="card qr-card" hidden></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p data-str="footerCopy"></p>
+        <div class="footer-links">
+          <a href="./" data-str="footer3d">Explore 3D Space Portfolio</a>
+          <button type="button" id="print-btn" class="link-btn" data-str="footerPrint">Print / Save PDF</button>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/classic/classic.js"></script>
+  </body>
+</html>
