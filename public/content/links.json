@@ -1,0 +1,180 @@
+{
+  "cvFiles": {
+    "FR": "CV_FR",
+    "EN": "CV_EN"
+  },
+  "global": [
+    {
+      "id": "cv-fr",
+      "icon": "cv",
+      "cvKey": "FR",
+      "download": true,
+      "openSection": "moonLinks",
+      "label": { "en": "CV FR", "fr": "CV FR" },
+      "tooltip": {
+        "en": "Download French CV (PDF)",
+        "fr": "Télécharger le CV en français (PDF)"
+      }
+    },
+    {
+      "id": "cv-en",
+      "icon": "cv",
+      "cvKey": "EN",
+      "download": true,
+      "openSection": "moonLinks",
+      "label": { "en": "CV EN", "fr": "CV EN" },
+      "tooltip": {
+        "en": "Download English CV (PDF)",
+        "fr": "Télécharger le CV en anglais (PDF)"
+      }
+    },
+    {
+      "id": "github",
+      "icon": "github",
+      "openSection": "moonLinks",
+      "label": { "en": "GitHub", "fr": "GitHub" },
+      "tooltip": {
+        "en": "Open GitHub profile",
+        "fr": "Ouvrir le profil GitHub"
+      },
+      "url": "https://github.com/pondenon"
+    },
+    {
+      "id": "linkedin",
+      "icon": "linkedin",
+      "openSection": "moonLinks",
+      "label": { "en": "LinkedIn", "fr": "LinkedIn" },
+      "tooltip": {
+        "en": "Open LinkedIn profile",
+        "fr": "Ouvrir le profil LinkedIn"
+      },
+      "url": "www.linkedin.com/in/jeremy-venencie"
+    },
+    {
+      "id": "email",
+      "icon": "email",
+      "openSection": "moonLinks",
+      "label": { "en": "Email", "fr": "Email" },
+      "tooltip": {
+        "en": "Send an email",
+        "fr": "Envoyer un e-mail"
+      },
+      "url": "mailto:venenciejeremy@example.com"
+    }
+  ],
+  "satellites": {
+    "moonLinks": {
+      "title": {
+        "en": "Moon Relay — Profile & Contact",
+        "fr": "Relais Lune — Profil & Contact"
+      },
+      "subtitle": {
+        "en": "Download my resume or reach out directly.",
+        "fr": "Téléchargez mon CV ou contactez-moi directement."
+      },
+      "items": [
+        {
+          "icon": "cv",
+          "cvKey": "FR",
+          "download": true,
+          "label": {
+            "en": "Download CV — French (PDF)",
+            "fr": "Télécharger le CV — Français (PDF)"
+          },
+          "description": {
+            "en": "French version",
+            "fr": "Version française"
+          }
+        },
+        {
+          "icon": "cv",
+          "cvKey": "EN",
+          "download": true,
+          "label": {
+            "en": "Download CV — English (PDF)",
+            "fr": "Télécharger le CV — Anglais (PDF)"
+          },
+          "description": {
+            "en": "English version",
+            "fr": "Version anglaise"
+          }
+        },
+        {
+          "icon": "linkedin",
+          "label": { "en": "LinkedIn Profile", "fr": "Profil LinkedIn" },
+          "description": {
+            "en": "Connect for AI / Data Science / HPC internships",
+            "fr": "Échanger autour de stages IA / Data Science / HPC"
+          },
+          "url": "www.linkedin.com/in/jeremy-venencie"
+        },
+        {
+          "icon": "email",
+          "label": { "en": "Send an Email", "fr": "Envoyer un e-mail" },
+          "description": {
+            "en": "Direct contact",
+            "fr": "Contact direct"
+          },
+          "url": "mailto:REPLACE_WITH_YOUR_EMAIL@example.com"
+        },
+        {
+          "icon": "github",
+          "label": { "en": "GitHub Profile", "fr": "Profil GitHub" },
+          "description": {
+            "en": "github.com/pondenon",
+            "fr": "github.com/pondenon"
+          },
+          "url": "https://github.com/pondenon"
+        }
+      ]
+    },
+    "projectsLinks": {
+      "title": {
+        "en": "Projects Relay — GitHub Code",
+        "fr": "Relais Projets — Dépôts GitHub"
+      },
+      "subtitle": {
+        "en": "Click any link to inspect source code on GitHub.",
+        "fr": "Cliquez pour ouvrir le code source sur GitHub."
+      },
+      "items": [
+        {
+          "icon": "github",
+          "label": { "en": "Shazam (Audio Fingerprinting)", "fr": "Shazam (Empreinte audio)" },
+          "description": {
+            "en": "Python · TIPE 2025 · 90% accuracy on 7s clips",
+            "fr": "Python · TIPE 2025 · 90% de réussite sur 7s"
+          },
+          "url": "https://github.com/Pondenon/Shazam-TIPE"
+        },
+        {
+          "icon": "github",
+          "label": { "en": "Splendor (Multiplayer)", "fr": "Splendor (Multijoueur)" },
+          "description": {
+            "en": "Python · Tkinter strategy board game",
+            "fr": "Python · Jeu de stratégie Tkinter"
+          },
+          "url": "https://github.com/pondenon"
+        },
+        {
+          "icon": "github",
+          "label": { "en": "Sudoku Generator & Solver", "fr": "Sudoku (Générateur & Solveur)" },
+          "description": {
+            "en": "Python · Multiple difficulty levels",
+            "fr": "Python · Plusieurs niveaux de difficulté"
+          },
+          "url": "https://github.com/Pondenon/Python-Sudoku-App"
+        },
+        {
+          "icon": "github",
+          "label": { "en": "Multilingual Wordle", "fr": "Wordle Multilingue" },
+          "description": {
+            "en": "Python · EN / FR / DE / ES",
+            "fr": "Python · EN / FR / DE / ES"
+          },
+          "url": "https://github.com/Pondenon/Python-Wordle-App"
+        }
+      ]
+    }
+  }
+}
