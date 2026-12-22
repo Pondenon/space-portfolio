@@ -14,25 +14,72 @@ import { LANG_STORAGE_KEY, detectInitialLang, TRANSLATIONS } from './i18n.js';
 // ---------------------------------------------------------------------------
 const MODELS_BASE = `${import.meta.env.BASE_URL}models/`;
 
-const ORBITS = {
-  moon: { radius: 265, angle: 0.42, speed: 0.022, coreRadius: 16 },
-  projects: { radius: 355, angle: 2.38, speed: 0.015, coreRadius: 20 },
-  experiences: { radius: 455, angle: -1.08, speed: 0.011, coreRadius: 24 },
-  interests: { radius: 560, angle: -2.48, speed: 0.0085, coreRadius: 18 },
+// tiltDeg + precessionSpeed ensure north/south poles & every biome roll into view & sunlight
+const PLANETS = {
+  moon: {
+    orbitR: 265,
+    angle: 0.42,
+    orbitSpeed: 0.018,
+    coreR: 16,
+    tiltDeg: 32,
+    spinSpeed: 0.30,         // Faster axial spin (+Y local = CCW from above)
+    precessionSpeed: 0.09,
+    rocketOrbitR: 25.5,      // Rocket auto-orbit radius (clears dish/outpost & sat)
+    rocketOrbitSpeed: 0.72,  // Angular speed (CW from above = opposite planet spin)
+    approachR: 68,
+    focusDist: 62,
+  },
+  projects: {
+    orbitR: 355,
+    angle: 2.38,
+    orbitSpeed: 0.013,
+    coreR: 20,
+    tiltDeg: 58,
+    spinSpeed: 0.28,
+    precessionSpeed: 0.11,
+    rocketOrbitR: 35.5,      // Outside ForgeRing (~28.8m) & inside projects satellite (46m)
+    rocketOrbitSpeed: 0.56,
+    approachR: 82,
+    focusDist: 86,
+  },
+  experiences: {
+    orbitR: 455,
+    angle: -1.08,
+    orbitSpeed: 0.010,
+    coreR: 24,
+    tiltDeg: 55,
+    spinSpeed: 0.32,
+    precessionSpeed: 0.10,
+    rocketOrbitR: 36.0,      // Clears clouds (~29.1m) & Eiffel Tower
+    rocketOrbitSpeed: 0.54,
+    approachR: 82,
+    focusDist: 88,
+  },
+  interests: {
+    orbitR: 560,
+    angle: -2.48,
+    orbitSpeed: 0.0078,
+    coreR: 18,
+    tiltDeg: 62,
+    spinSpeed: 0.30,
+    precessionSpeed: 0.12,
+    rocketOrbitR: 30.5,
+    rocketOrbitSpeed: 0.62,
+    approachR: 72,
+    focusDist: 72,
+  },
 };
 
-// Moon north-pole pad top sits at Y = 16.026 (+Y up)
-const MOON_PAD_Y = 16.026;
+const MOON_PAD_Y = 16.026; // Exact top surface of Moon north-pole pad
 
-// Satellite target spans (bigger relative to planets) and clear orbit radii
+// Exactly 2 bigger satellites, cleanly outside the rocket's auto-orbit track
 const SAT_CONFIG = {
-  moon: { targetSpan: 11.5, orbitRadius: 30, speed: 0.34, phase: 0.6, bobAmp: 4.5 },
-  projects: { targetSpan: 13.5, orbitRadius: 39, speed: 0.24, phase: 2.1, bobAmp: 5.5 },
+  moon: { targetSpan: 11.5, orbitRadius: 35.5, speed: 0.26, phase: 0.6, bobAmp: 4.5 },
+  projects: { targetSpan: 13.5, orbitRadius: 46.5, speed: 0.20, phase: 2.1, bobAmp: 5.5 },
 };
 
-// Gargantua safe boundary & solar system outer tether
 const GARGANTUA_MIN_R = 186;
-const SYSTEM_MAX_R = 880;
+const SYSTEM_MAX_R = 900;
 
 const MODEL_MANIFEST = [
   { key: 'gargantua', file: 'gargantua_black_hole.glb', estBytes: 1_677_721 },
@@ -49,7 +96,7 @@ const SYSTEM_VIEW = {
   target: new THREE.Vector3(0, 0, 0),
 };
 
-const Y_AXIS = new THREE.Vector3(0, 1, 0);
+const UP = new THREE.Vector3(0, 1, 0);
 
 // ---------------------------------------------------------------------------
 // DOM Refs
@@ -74,9 +121,19 @@ const proximityPillEl = document.getElementById('proximity-pill');
 const flightHudEl = document.getElementById('flight-hud');
 const lblSpeedEl = document.getElementById('lbl-speed');
 const valSpeedEl = document.getElementById('val-speed');
+const lblElevEl = document.getElementById('lbl-elev');
+const valElevEl = document.getElementById('val-elev');
 const lblAltEl = document.getElementById('lbl-alt');
 const valAltEl = document.getElementById('val-alt');
 const boostChipEl = document.getElementById('boost-chip');
+const flightAxisBtn = document.getElementById('flight-axis-btn');
+const flightAxisLabelEl = document.getElementById('flight-axis-label');
+const btnClimb = document.getElementById('btn-climb');
+const btnDive = document.getElementById('btn-dive');
+
+const orbitPromptEl = document.getElementById('orbit-prompt');
+const orbitPromptBtn = document.getElementById('orbit-prompt-btn');
+const orbitPromptTextEl = document.getElementById('orbit-prompt-text');
 const hudWarningEl = document.getElementById('hud-warning');
 
 const langEnBtn = document.getElementById('lang-en');
@@ -87,7 +144,7 @@ const focusButtons = Array.from(document.querySelectorAll('#focus-bar button'));
 // Bilingual State (EN / FR)
 // ---------------------------------------------------------------------------
 let currentLang = detectInitialLang();
-let lastLoaderStatusFn = (t) => t.loaderPreparing;
+let lastLoaderStatusFn = (d) => d.loaderPreparing;
 
 function t() {
   return TRANSLATIONS[currentLang];
@@ -118,6 +175,7 @@ function applyLanguage(lang) {
   }
 
   lblSpeedEl.textContent = dict.speedLabel;
+  lblElevEl.textContent = dict.elevLabel;
   lblAltEl.textContent = dict.altLabel;
   boostChipEl.textContent = dict.boostLabel;
   hudLandBtnText.textContent = dict.btnLand;
@@ -147,7 +205,7 @@ langFrBtn.addEventListener('click', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Renderer, Scene, Camera, Post-Processing (Subtle Bloom) & Controls
+// Renderer, Scene, Camera & Toned-Down Bloom
 // ---------------------------------------------------------------------------
 const renderer = new THREE.WebGLRenderer({
   canvas,
@@ -158,10 +216,10 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.02;
+renderer.toneMappingExposure = 0.96;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x03050b);
+scene.background = new THREE.Color(0x02040a);
 
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.5, 5500);
 camera.position.copy(SYSTEM_VIEW.pos);
@@ -171,11 +229,12 @@ composer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 composer.setSize(window.innerWidth, window.innerHeight);
 composer.addPass(new RenderPass(scene, camera));
 
+// Softened bloom so Gargantua glows elegantly instead of washing out the frame
 const bloomPass = new UnrealBloomPass(
   new THREE.Vector2(window.innerWidth, window.innerHeight),
-  0.38, // subtle glow strength (never washes out the Moon)
-  0.42, // soft radius
-  0.9   // threshold — only bright emissives & photon ring bloom
+  0.22,
+  0.36,
+  0.96
 );
 composer.addPass(bloomPass);
 composer.addPass(new OutputPass());
@@ -188,30 +247,23 @@ controls.maxDistance = 2400;
 controls.target.copy(SYSTEM_VIEW.target);
 
 // ---------------------------------------------------------------------------
-// Environment Map & Lighting
+// Strict Single-Source Lighting (Gargantua ONLY — zero bleed on night side!)
 // ---------------------------------------------------------------------------
+// Environment map kept solely for metallic glint on the rocket & 2 satellites;
+// every planet mesh explicitly overrides envMapIntensity = 0.02 below.
 const pmrem = new THREE.PMREMGenerator(renderer);
 const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
 scene.environment = envRT.texture;
-scene.environmentIntensity = 0.55;
+scene.environmentIntensity = 0.5;
 pmrem.dispose();
 
-scene.add(new THREE.HemisphereLight(0xb8d0ff, 0x1d2236, 0.44));
-
-const coreLight = new THREE.PointLight(0xffcb88, 1.38, 0, 0);
+// Sole light illuminating planets — pure day side facing Gargantua, dark night side away
+const coreLight = new THREE.PointLight(0xffcb88, 2.75, 0, 0);
 coreLight.position.set(0, 0, 0);
 scene.add(coreLight);
 
-const keyLight = new THREE.DirectionalLight(0xfff4e4, 0.95);
-keyLight.position.set(320, 420, 520);
-scene.add(keyLight);
-
-const rimLight = new THREE.DirectionalLight(0x7ca7ff, 0.48);
-rimLight.position.set(-480, -140, -400);
-scene.add(rimLight);
-
 // ---------------------------------------------------------------------------
-// Procedural Starfield, Drifting Space Dust & Fresnel Atmospheres
+// Starfield, Space Dust, Orbit Rings & Light-Gated Fresnel Atmospheres
 // ---------------------------------------------------------------------------
 function makeSoftDotTexture() {
   const size = 32;
@@ -265,19 +317,19 @@ function createStarfield(count = 3600, minR = 1350, maxR = 2800) {
     sizeAttenuation: true,
     vertexColors: true,
     transparent: true,
-    opacity: 0.92,
+    opacity: 0.9,
     depthWrite: false,
   });
   scene.add(new THREE.Points(geo, mat));
 }
 
-function createSpaceDust(count = 420) {
+function createSpaceDust(count = 440) {
   const positions = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) {
-    const r = 190 + Math.random() * 620;
+    const r = 190 + Math.random() * 640;
     const phi = Math.random() * Math.PI * 2;
     positions[i * 3] = Math.cos(phi) * r;
-    positions[i * 3 + 1] = (Math.random() - 0.5) * 260;
+    positions[i * 3 + 1] = (Math.random() - 0.5) * 320;
     positions[i * 3 + 2] = Math.sin(phi) * r;
   }
   const geo = new THREE.BufferGeometry();
@@ -287,7 +339,7 @@ function createSpaceDust(count = 420) {
     size: 2.2,
     map: softDotTex,
     transparent: true,
-    opacity: 0.35,
+    opacity: 0.34,
     depthWrite: false,
   });
   const pts = new THREE.Points(geo, mat);
@@ -322,12 +374,14 @@ function createOrbitRing(radius, color = 0x8cb4f5, opacity = 0.2, parent = scene
   return line;
 }
 
-function createFresnelAtmosphere(radius, hexColor, intensity = 0.45, power = 3.2) {
+// Atmosphere rim fades cleanly to zero on the dark side facing away from Gargantua
+function createFresnelAtmosphere(radius, hexColor, intensity = 0.42, power = 3.2) {
   const mat = new THREE.ShaderMaterial({
     uniforms: {
       uColor: { value: new THREE.Color(hexColor) },
       uIntensity: { value: intensity },
       uPower: { value: power },
+      uLightPos: { value: new THREE.Vector3(0, 0, 0) },
     },
     vertexShader: `
       varying vec3 vNormalWorld;
@@ -343,12 +397,16 @@ function createFresnelAtmosphere(radius, hexColor, intensity = 0.45, power = 3.2
       uniform vec3 uColor;
       uniform float uIntensity;
       uniform float uPower;
+      uniform vec3 uLightPos;
       varying vec3 vNormalWorld;
       varying vec3 vPosWorld;
       void main() {
         vec3 viewDir = normalize(cameraPosition - vPosWorld);
+        vec3 lightDir = normalize(uLightPos - vPosWorld);
+        float daySide = smoothstep(-0.14, 0.48, dot(vNormalWorld, lightDir));
         float rim = pow(max(0.0, 1.0 - max(0.0, dot(vNormalWorld, viewDir))), uPower);
-        gl_FragColor = vec4(uColor * rim * uIntensity, rim * uIntensity);
+        float alpha = rim * uIntensity * daySide;
+        gl_FragColor = vec4(uColor * alpha, alpha);
       }
     `,
     transparent: true,
@@ -361,10 +419,10 @@ function createFresnelAtmosphere(radius, hexColor, intensity = 0.45, power = 3.2
 
 createStarfield();
 const spaceDust = createSpaceDust();
-Object.values(ORBITS).forEach(({ radius }) => createOrbitRing(radius));
+Object.values(PLANETS).forEach(({ orbitR }) => createOrbitRing(orbitR));
 
 // ---------------------------------------------------------------------------
-// Engine Trail Ring Buffer (amber/orange thruster puffs in flight)
+// Thruster Trail Particles
 // ---------------------------------------------------------------------------
 const TRAIL_COUNT = 90;
 const trailPositions = new Float32Array(TRAIL_COUNT * 3);
@@ -382,7 +440,7 @@ const trailMat = new THREE.PointsMaterial({
   map: softDotTex,
   vertexColors: true,
   transparent: true,
-  opacity: 0.9,
+  opacity: 0.88,
   blending: THREE.AdditiveBlending,
   depthWrite: false,
 });
@@ -393,16 +451,16 @@ scene.add(trailPoints);
 function spawnTrailPuff(worldPos, boosting) {
   const idx = trailCursor;
   trailCursor = (trailCursor + 1) % TRAIL_COUNT;
-  trailPositions[idx * 3] = worldPos.x + (Math.random() - 0.5) * 0.9;
-  trailPositions[idx * 3 + 1] = worldPos.y + (Math.random() - 0.5) * 0.9;
-  trailPositions[idx * 3 + 2] = worldPos.z + (Math.random() - 0.5) * 0.9;
+  trailPositions[idx * 3] = worldPos.x + (Math.random() - 0.5) * 0.8;
+  trailPositions[idx * 3 + 1] = worldPos.y + (Math.random() - 0.5) * 0.8;
+  trailPositions[idx * 3 + 2] = worldPos.z + (Math.random() - 0.5) * 0.8;
   trailAges[idx] = boosting ? 0.0 : 0.25;
 }
 
 function updateTrail(dt) {
   for (let i = 0; i < TRAIL_COUNT; i++) {
     if (trailAges[i] < 1) {
-      trailAges[i] = Math.min(1, trailAges[i] + dt * 1.45);
+      trailAges[i] = Math.min(1, trailAges[i] + dt * 1.6);
     }
     const life = 1 - trailAges[i];
     trailColors[i * 3] = life * 1.0;
@@ -414,7 +472,7 @@ function updateTrail(dt) {
 }
 
 // ---------------------------------------------------------------------------
-// Utility Helpers
+// Helpers
 // ---------------------------------------------------------------------------
 function polarToVec(radius, angleRad, out = new THREE.Vector3()) {
   return out.set(Math.cos(angleRad) * radius, 0, Math.sin(angleRad) * radius);
@@ -441,8 +499,57 @@ function tagPickable(root, focusKey) {
   });
 }
 
+// Eliminate environment-map spill so unlit planet hemispheres stay genuinely dark
+function killPlanetBacksideFill(root) {
+  root.traverse((obj) => {
+    if (!obj.isMesh || !obj.material) return;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    mats.forEach((mat) => {
+      if ('envMapIntensity' in mat) {
+        mat.envMapIntensity = 0.02;
+      }
+    });
+  });
+}
+
 // ---------------------------------------------------------------------------
-// GLTF Loader with Byte-Weighted Progress
+// Build Planet Hierarchy:
+//   group (orbit position) -> precessionPivot (slow Y precession)
+//                          -> tiltFrame (axial tilt obliquity)
+//                          -> spinPivot (fast local +Y axial spin)
+//                          -> gltf.scene
+// ---------------------------------------------------------------------------
+function makePlanetRig(cfg, atmoRadius, atmoColor, atmoIntensity) {
+  const group = new THREE.Group();
+  const precessionPivot = new THREE.Group();
+  const tiltFrame = new THREE.Group();
+  const spinPivot = new THREE.Group();
+
+  tiltFrame.rotation.z = THREE.MathUtils.degToRad(cfg.tiltDeg);
+  precessionPivot.add(tiltFrame);
+  tiltFrame.add(spinPivot);
+  group.add(precessionPivot);
+
+  group.add(createFresnelAtmosphere(atmoRadius, atmoColor, atmoIntensity, 3.2));
+  polarToVec(cfg.orbitR, cfg.angle, group.position);
+  scene.add(group);
+
+  return { group, precessionPivot, tiltFrame, spinPivot, angle: cfg.angle };
+}
+
+const planetRigs = {
+  moon: makePlanetRig(PLANETS.moon, 17.1, 0xaec8ff, 0.30),
+  projects: makePlanetRig(PLANETS.projects, 21.4, 0x38e8ff, 0.44),
+  experiences: makePlanetRig(PLANETS.experiences, 25.6, 0x5ec6ff, 0.38),
+  interests: makePlanetRig(PLANETS.interests, 19.4, 0x7eff9e, 0.36),
+};
+
+// Dashed orbital tracks for the 2 bigger satellites
+createOrbitRing(SAT_CONFIG.moon.orbitRadius, 0x55d6ff, 0.30, planetRigs.moon.group, true);
+createOrbitRing(SAT_CONFIG.projects.orbitRadius, 0x55d6ff, 0.30, planetRigs.projects.group, true);
+
+// ---------------------------------------------------------------------------
+// Loader
 // ---------------------------------------------------------------------------
 const progressMap = new Map(
   MODEL_MANIFEST.map((item) => [item.key, { loaded: 0, total: item.estBytes, done: false }])
@@ -497,16 +604,11 @@ function loadModel(item) {
 }
 
 // ---------------------------------------------------------------------------
-// Scene Groups & Animated State
+// Scene Refs
 // ---------------------------------------------------------------------------
 const refs = {
   gargantua: null,
   haloBillboard: null,
-  moonGroup: new THREE.Group(),
-  projectsGroup: new THREE.Group(),
-  experiencesGroup: new THREE.Group(),
-  interestsGroup: new THREE.Group(),
-  experiencesPlanet: null,
   experiencesClouds: null,
   forgeRing: null,
   shuttleLane: null,
@@ -515,7 +617,6 @@ const refs = {
   projectsSat: null,
   moonSatArrays: [],
   projectsSatArrays: [],
-  // Rocket rig hierarchy: rocketRig (world pos + yaw/roll/pitch) -> rocketTilt (parked upright vs flying nose-first) -> rocketMesh
   rocketRig: new THREE.Group(),
   rocketTilt: new THREE.Group(),
   rocketMesh: null,
@@ -526,38 +627,7 @@ const refs = {
 };
 
 refs.rocketRig.add(refs.rocketTilt);
-scene.add(
-  refs.moonGroup,
-  refs.projectsGroup,
-  refs.experiencesGroup,
-  refs.interestsGroup,
-  refs.rocketRig
-);
-
-// Dashed satellite orbit tracks so the 2 bigger satellites stand out immediately
-createOrbitRing(SAT_CONFIG.moon.orbitRadius, 0x55d6ff, 0.32, refs.moonGroup, true);
-createOrbitRing(SAT_CONFIG.projects.orbitRadius, 0x55d6ff, 0.32, refs.projectsGroup, true);
-
-// Subtle planet atmospheres (additive Fresnel rim)
-refs.moonGroup.add(createFresnelAtmosphere(17.1, 0xaec8ff, 0.28, 3.6));
-refs.projectsGroup.add(createFresnelAtmosphere(21.4, 0x38e8ff, 0.42, 3.2));
-refs.experiencesGroup.add(createFresnelAtmosphere(25.6, 0x5ec6ff, 0.36, 3.4));
-refs.interestsGroup.add(createFresnelAtmosphere(19.4, 0x7eff9e, 0.34, 3.4));
-
-const orbitAngles = {
-  moon: ORBITS.moon.angle,
-  projects: ORBITS.projects.angle,
-  experiences: ORBITS.experiences.angle,
-  interests: ORBITS.interests.angle,
-};
-
 const pickables = [];
-
-// Initial planet positions
-polarToVec(ORBITS.moon.radius, orbitAngles.moon, refs.moonGroup.position);
-polarToVec(ORBITS.projects.radius, orbitAngles.projects, refs.projectsGroup.position);
-polarToVec(ORBITS.experiences.radius, orbitAngles.experiences, refs.experiencesGroup.position);
-polarToVec(ORBITS.interests.radius, orbitAngles.interests, refs.interestsGroup.position);
 
 // ---------------------------------------------------------------------------
 // Load & Assemble All 7 Assets
@@ -576,13 +646,36 @@ async function initScene() {
     loaderErrorEl.textContent = t().loaderError(failedFiles);
   }
 
-  // 1. Gargantua Black Hole at (0, 0, 0)
+  // 1. Gargantua (toned-down luminosity + clean alpha depthWrite)
   if (loaded.gargantua) {
     const g = loaded.gargantua.scene;
-    const eh = g.getObjectByName('EventHorizonCore');
-    if (eh && eh.isMesh) {
-      eh.material = new THREE.MeshBasicMaterial({ color: 0x000000 });
-    }
+    g.traverse((obj) => {
+      if (!obj.isMesh || !obj.material) return;
+      if (obj.name === 'EventHorizonCore') {
+        obj.material = new THREE.MeshBasicMaterial({ color: 0x000000 });
+        return;
+      }
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      mats.forEach((mat) => {
+        const nm = (mat.name || obj.name || '').toLowerCase();
+        if (nm.includes('photonring')) {
+          if ('emissiveIntensity' in mat) mat.emissiveIntensity *= 0.56;
+        } else if (nm.includes('diskinner')) {
+          if ('emissiveIntensity' in mat) mat.emissiveIntensity *= 0.45;
+        } else if (nm.includes('photonglow') || nm.includes('corona') || nm.includes('halo')) {
+          if ('emissiveIntensity' in mat) mat.emissiveIntensity *= 0.50;
+          mat.depthWrite = false;
+        } else if (nm.includes('disk')) {
+          if ('emissiveIntensity' in mat) mat.emissiveIntensity *= 0.50;
+        } else if (nm.includes('ember')) {
+          if ('emissiveIntensity' in mat) mat.emissiveIntensity *= 0.62;
+        }
+        if ('color' in mat && !nm.includes('rock')) {
+          mat.color.multiplyScalar(0.76);
+        }
+      });
+    });
+
     refs.haloBillboard = g.getObjectByName('HaloBillboard') || null;
     refs.gargantua = g;
     tagPickable(g, 'gargantua');
@@ -593,18 +686,21 @@ async function initScene() {
   // 2. Moon (Home & Education)
   if (loaded.moon) {
     const moon = loaded.moon.scene;
+    killPlanetBacksideFill(moon);
     tagPickable(moon, 'moon');
     pickables.push(moon);
-    refs.moonGroup.add(moon);
+    planetRigs.moon.spinPivot.add(moon);
   }
 
-  // 3. Tintin Rocket (starts upright on Moon north-pole pad)
+  // 3. Tintin Rocket (starts parked on Moon north-pole pad, flame OFF)
   if (loaded.rocket) {
     const rocket = loaded.rocket.scene;
     const flame = rocket.getObjectByName('EngineFlame') || null;
     if (flame) {
       refs.engineFlame = flame;
       refs.rocketBaseFlameScale.copy(flame.scale);
+      flame.visible = false;
+      flame.scale.set(0, 0, 0);
     }
 
     const bodyBox = computeBoxExcluding(rocket, 'EngineFlame');
@@ -613,8 +709,8 @@ async function initScene() {
     refs.rocketHalfLen = sizeY * 0.5;
     rocket.position.set(0, -minY, 0);
 
-    refs.flameLight = new THREE.PointLight(0xff8c2b, 0.8, 35, 1.8);
-    refs.flameLight.position.set(0, -0.5, 0);
+    refs.flameLight = new THREE.PointLight(0xff8c2b, 0, 32, 1.8);
+    refs.flameLight.position.set(0, -0.6, 0);
     rocket.add(refs.flameLight);
 
     refs.rocketMesh = rocket;
@@ -626,38 +722,39 @@ async function initScene() {
   // 4. Projects (Forge World)
   if (loaded.projects) {
     const forge = loaded.projects.scene;
+    killPlanetBacksideFill(forge);
     refs.forgeRing = forge.getObjectByName('ForgeRing') || null;
     refs.shuttleLane = forge.getObjectByName('ShuttleLane') || null;
     tagPickable(forge, 'projects');
     pickables.push(forge);
-    refs.projectsGroup.add(forge);
+    planetRigs.projects.spinPivot.add(forge);
   }
 
   // 5. Experiences & Paris 2024
   if (loaded.experiences) {
     const exp = loaded.experiences.scene;
-    exp.rotation.z = THREE.MathUtils.degToRad(14);
-    refs.experiencesPlanet = exp;
+    killPlanetBacksideFill(exp);
     refs.experiencesClouds = exp.getObjectByName('FloatingClouds') || null;
     tagPickable(exp, 'experiences');
     pickables.push(exp);
-    refs.experiencesGroup.add(exp);
+    planetRigs.experiences.spinPivot.add(exp);
   }
 
-  // 6. Interests (auto-scale up if exported smaller than ~10 m radius)
+  // 6. Interests (auto-scale up if exported at small radius)
   if (loaded.interests) {
     const interests = loaded.interests.scene;
     const core = interests.getObjectByName('Planet_Core') || interests;
     const coreSize = new THREE.Box3().setFromObject(core).getSize(new THREE.Vector3());
     const approxR = Math.max(coreSize.x, coreSize.y, coreSize.z) * 0.5;
     if (approxR > 0 && approxR < 10) {
-      interests.scale.setScalar(ORBITS.interests.coreRadius / approxR);
+      interests.scale.setScalar(PLANETS.interests.coreR / approxR);
     }
+    killPlanetBacksideFill(interests);
 
     const spinnerDefs = [
       { name: 'Orbit_Moons_Spin', speed: 0.22 },
       { name: 'Orbit_Dragon_Spin', speed: 0.38 },
-      { name: 'Orbit_Clouds_Spin', speed: 0.07 },
+      { name: 'Orbit_Clouds_Spin', speed: 0.08 },
       { name: 'Avatar_Koi_Pivot', speed: 0.9 },
     ];
     for (const def of spinnerDefs) {
@@ -666,10 +763,10 @@ async function initScene() {
     }
     tagPickable(interests, 'interests');
     pickables.push(interests);
-    refs.interestsGroup.add(interests);
+    planetRigs.interests.spinPivot.add(interests);
   }
 
-  // 7. Exactly 2 Satellites (Moon Links + Projects Links), scaled up relative to planets
+  // 7. Exactly 2 bigger satellites (Moon Links + Projects Links)
   if (loaded.satellite) {
     const satTemplate = loaded.satellite.scene;
     const rawSize = new THREE.Box3().setFromObject(satTemplate).getSize(new THREE.Vector3());
@@ -695,12 +792,8 @@ async function initScene() {
     }
   }
 
-  // Seat parked rocket immediately on Moon pad
-  refs.rocketRig.position.set(
-    refs.moonGroup.position.x,
-    refs.moonGroup.position.y + MOON_PAD_Y,
-    refs.moonGroup.position.z
-  );
+  // Mount parked rocket straight onto Moon's spinning launchpad
+  mountRocketOnMoonPad();
 
   if (failedFiles.length === 0) {
     updateLoaderUI((d) => d.loaderReady);
@@ -709,11 +802,19 @@ async function initScene() {
 }
 
 // ---------------------------------------------------------------------------
-// Flight Mode & Controls State
+// Flight, Up/Down 3D Mode & Auto-Orbit State
 // ---------------------------------------------------------------------------
-let appMode = 'orbit'; // 'orbit' | 'pilot'
-let rocketStatus = 'parked'; // 'parked' | 'flying'
-let flightBlend = 0; // 0 = upright on pad, 1 = nose-first along -Z in space
+let appMode = 'orbit';       // 'orbit' | 'pilot'
+let rocketStatus = 'parked'; // 'parked' | 'flying' | 'orbiting'
+let flightAxisMode = 'cruise'; // 'cruise' | 'vertical'
+let flightBlend = 0;         // 0 = upright on pad, 1 = nose-first along -Z
+let thrustLevel = 0;         // 0 = completely off (flame hidden)
+
+let activeOrbitKey = null;
+let autoOrbitAngle = 0;
+let autoOrbitR = 0;
+let autoOrbitY = 0;
+let nearbyPlanetKey = null;
 
 const flight = {
   yaw: 0,
@@ -725,17 +826,90 @@ const flight = {
 };
 
 const keys = new Set();
+let uiClimbHeld = false;
+let uiDiveHeld = false;
+
+function mountRocketOnMoonPad() {
+  rocketStatus = 'parked';
+  activeOrbitKey = null;
+  thrustLevel = 0;
+  flightBlend = 0;
+  flight.speed = 0;
+  flight.verticalVel = 0;
+  flight.bankAngle = 0;
+  flight.pitchAngle = 0;
+
+  planetRigs.moon.spinPivot.add(refs.rocketRig);
+  refs.rocketRig.position.set(0, MOON_PAD_Y, 0);
+  refs.rocketRig.rotation.set(0, 0, 0);
+  refs.rocketTilt.rotation.set(0, 0, 0);
+  refs.rocketTilt.position.set(0, 0, 0);
+
+  if (refs.engineFlame) {
+    refs.engineFlame.visible = false;
+    refs.engineFlame.scale.set(0, 0, 0);
+  }
+  if (refs.flameLight) refs.flameLight.intensity = 0;
+}
 
 function syncModeHUD() {
   const dict = t();
   const isPilot = appMode === 'pilot';
-  document.body.classList.toggle('pilot-mode', isPilot);
-  hudModeLabelEl.textContent = isPilot ? dict.badgePilot : dict.badgeOrbit;
+  const isAutoOrbit = rocketStatus === 'orbiting';
+
+  document.body.classList.toggle('pilot-mode', isPilot && !isAutoOrbit);
+  document.body.classList.toggle('auto-orbit-mode', isAutoOrbit);
+
+  if (isAutoOrbit && activeOrbitKey) {
+    hudModeLabelEl.textContent = dict.badgeOrbiting(dict.nav[activeOrbitKey]);
+    hudHintEl.textContent = dict.hintOrbiting;
+  } else if (isPilot) {
+    hudModeLabelEl.textContent = dict.badgePilot;
+    hudHintEl.textContent = flightAxisMode === 'vertical' ? dict.hintVertical : dict.hintCruise;
+  } else {
+    hudModeLabelEl.textContent = dict.badgeOrbit;
+    hudHintEl.textContent = dict.hintOrbit;
+  }
+
   hudModeBtnText.textContent = isPilot ? dict.btnOrbit : dict.btnPilot;
-  hudHintEl.textContent = isPilot ? dict.hintPilot : dict.hintOrbit;
-  flightHudEl.hidden = !isPilot;
+  flightHudEl.hidden = !isPilot || isAutoOrbit;
   hudLandBtn.hidden = rocketStatus === 'parked';
+
+  flightAxisLabelEl.textContent =
+    flightAxisMode === 'vertical' ? dict.btnModeVertical : dict.btnModeCruise;
+  flightAxisBtn.classList.toggle('vertical-active', flightAxisMode === 'vertical');
+
   if (!isPilot) hudWarningEl.hidden = true;
+  updateOrbitPromptUI();
+}
+
+function updateOrbitPromptUI() {
+  const dict = t();
+  if (rocketStatus === 'orbiting' && activeOrbitKey) {
+    orbitPromptEl.hidden = false;
+    orbitPromptBtn.classList.add('active-orbit');
+    orbitPromptTextEl.textContent = dict.btnLeaveOrbit;
+  } else if (appMode === 'pilot' && rocketStatus === 'flying' && nearbyPlanetKey) {
+    orbitPromptEl.hidden = false;
+    orbitPromptBtn.classList.remove('active-orbit');
+    orbitPromptTextEl.textContent = dict.btnOrbitPlanet(dict.nav[nearbyPlanetKey]);
+  } else {
+    orbitPromptEl.hidden = true;
+  }
+}
+
+function launchFromMoonPad() {
+  // Preserve exact world position & orientation while detaching from tilted spinning Moon
+  scene.attach(refs.rocketRig);
+  const padNormal = new THREE.Vector3(0, 1, 0)
+    .applyQuaternion(refs.rocketRig.quaternion)
+    .normalize();
+
+  refs.rocketRig.position.addScaledVector(padNormal, 3.0);
+  flight.yaw = Math.atan2(-padNormal.x, -padNormal.z);
+  flight.speed = 32;
+  flight.verticalVel = padNormal.y * 20;
+  rocketStatus = 'flying';
 }
 
 function enterPilotMode() {
@@ -745,17 +919,7 @@ function enterPilotMode() {
   controls.enabled = false;
 
   if (rocketStatus === 'parked') {
-    rocketStatus = 'flying';
-    // Launch straight off the Moon pad facing outward along a clear tangent
-    refs.rocketRig.position.set(
-      refs.moonGroup.position.x,
-      refs.moonGroup.position.y + MOON_PAD_Y + 2.5,
-      refs.moonGroup.position.z
-    );
-    const outAngle = orbitAngles.moon + Math.PI * 0.5;
-    flight.yaw = Math.atan2(-Math.cos(outAngle), -Math.sin(outAngle));
-    flight.speed = 32;
-    flight.verticalVel = 16;
+    launchFromMoonPad();
   }
 
   setActiveFocusButton('rocket');
@@ -765,29 +929,70 @@ function enterPilotMode() {
 function exitPilotMode(keepFollowingRocket = true) {
   appMode = 'orbit';
   controls.enabled = true;
-  if (keepFollowingRocket) {
-    focusOn('rocket');
-  }
+  if (keepFollowingRocket) focusOn('rocket');
   syncModeHUD();
 }
 
 function landRocketOnMoon() {
-  rocketStatus = 'parked';
-  flight.speed = 0;
-  flight.verticalVel = 0;
-  flight.bankAngle = 0;
-  flight.pitchAngle = 0;
+  mountRocketOnMoonPad();
   appMode = 'orbit';
   controls.enabled = true;
-  refs.rocketRig.position.set(
-    refs.moonGroup.position.x,
-    refs.moonGroup.position.y + MOON_PAD_Y,
-    refs.moonGroup.position.z
-  );
   focusOn('rocket');
   syncModeHUD();
 }
 
+function startOrbitingPlanet(planetKey) {
+  const rig = planetRigs[planetKey];
+  const cfg = PLANETS[planetKey];
+  if (!rig || !cfg) return;
+
+  if (rocketStatus === 'parked') launchFromMoonPad();
+  else if (refs.rocketRig.parent !== scene) scene.attach(refs.rocketRig);
+
+  const localPos = rig.tiltFrame.worldToLocal(refs.rocketRig.position.clone());
+  autoOrbitAngle = Math.atan2(localPos.z, localPos.x);
+  autoOrbitR = Math.max(cfg.coreR + 6, Math.hypot(localPos.x, localPos.z));
+  autoOrbitY = localPos.y;
+
+  activeOrbitKey = planetKey;
+  rocketStatus = 'orbiting';
+  flight.speed = 0;
+  flight.verticalVel = 0;
+  appMode = 'pilot';
+  controls.enabled = false;
+  syncModeHUD();
+}
+
+function leavePlanetOrbit() {
+  if (rocketStatus !== 'orbiting' || !activeOrbitKey) return;
+  const rig = planetRigs[activeOrbitKey];
+  const worldQuat = new THREE.Quaternion();
+  rig.tiltFrame.getWorldQuaternion(worldQuat);
+
+  const localTangent = new THREE.Vector3(
+    -Math.sin(autoOrbitAngle),
+    0,
+    Math.cos(autoOrbitAngle)
+  ).normalize();
+  const worldTangent = localTangent.applyQuaternion(worldQuat).normalize();
+
+  flight.yaw = Math.atan2(-worldTangent.x, -worldTangent.z);
+  flight.speed = 54;
+  flight.verticalVel = worldTangent.y * 22;
+
+  activeOrbitKey = null;
+  rocketStatus = 'flying';
+  appMode = 'pilot';
+  controls.enabled = false;
+  syncModeHUD();
+}
+
+function toggleFlightAxisMode() {
+  flightAxisMode = flightAxisMode === 'cruise' ? 'vertical' : 'cruise';
+  syncModeHUD();
+}
+
+// HUD Button Listeners
 hudModeBtn.addEventListener('click', () => {
   if (appMode === 'pilot') exitPilotMode(true);
   else enterPilotMode();
@@ -799,8 +1004,38 @@ hudLandBtn.addEventListener('click', () => {
   hudLandBtn.blur();
 });
 
+flightAxisBtn.addEventListener('click', () => {
+  toggleFlightAxisMode();
+  flightAxisBtn.blur();
+});
+
+orbitPromptBtn.addEventListener('click', () => {
+  if (rocketStatus === 'orbiting') leavePlanetOrbit();
+  else if (nearbyPlanetKey) startOrbitingPlanet(nearbyPlanetKey);
+  orbitPromptBtn.blur();
+});
+
+function bindHoldButton(btn, onChange) {
+  const down = (e) => {
+    e.preventDefault();
+    onChange(true);
+    btn.classList.add('pressed');
+  };
+  const up = () => {
+    onChange(false);
+    btn.classList.remove('pressed');
+  };
+  btn.addEventListener('pointerdown', down);
+  window.addEventListener('pointerup', up);
+  btn.addEventListener('pointerleave', up);
+  btn.addEventListener('pointercancel', up);
+}
+
+bindHoldButton(btnClimb, (state) => { uiClimbHeld = state; });
+bindHoldButton(btnDive, (state) => { uiDiveHeld = state; });
+
 // ---------------------------------------------------------------------------
-// Focus Navigation & Dynamic Moving-Body Tracking
+// Sunlit 3/4 Focus Framing (always views the lit side facing Gargantua)
 // ---------------------------------------------------------------------------
 let followedBody = null;
 const lastFollowedPos = new THREE.Vector3();
@@ -811,51 +1046,65 @@ controls.addEventListener('start', () => {
   cameraTransition = null;
 });
 
+function computeSunlitOffset(worldPos, dist, elevRatio = 0.34) {
+  const toSun = worldPos.clone().negate();
+  toSun.y = 0;
+  if (toSun.lengthSq() < 0.001) toSun.set(0, 0, 1);
+  toSun.normalize();
+  const side = new THREE.Vector3(-toSun.z, 0, toSun.x);
+  return toSun
+    .multiplyScalar(dist * 0.78)
+    .addScaledVector(side, dist * 0.56)
+    .add(new THREE.Vector3(0, dist * elevRatio, 0));
+}
+
 function getFocusConfig(key) {
   switch (key) {
     case 'rocket': {
-      const centerY = rocketStatus === 'parked' ? refs.rocketHalfLen : 0;
+      const wp = new THREE.Vector3();
+      refs.rocketRig.getWorldPosition(wp);
       return {
         body: refs.rocketRig,
-        targetOffset: new THREE.Vector3(0, centerY, 0),
-        camOffset: new THREE.Vector3(14, centerY + 6, 18),
+        camOffset: computeSunlitOffset(wp, 26, 0.36),
       };
     }
     case 'moon':
       return {
-        body: refs.moonGroup,
-        targetOffset: new THREE.Vector3(0, 3, 0),
-        camOffset: new THREE.Vector3(38, 18, 52),
+        body: planetRigs.moon.group,
+        camOffset: computeSunlitOffset(planetRigs.moon.group.position, PLANETS.moon.focusDist),
       };
     case 'moonLinks':
       return {
-        body: refs.moonSat || refs.moonGroup,
-        targetOffset: new THREE.Vector3(0, 0, 0),
-        camOffset: new THREE.Vector3(18, 7, 22),
+        body: refs.moonSat || planetRigs.moon.group,
+        camOffset: computeSunlitOffset(
+          (refs.moonSat || planetRigs.moon.group).position,
+          28,
+          0.32
+        ),
       };
     case 'projects':
       return {
-        body: refs.projectsGroup,
-        targetOffset: new THREE.Vector3(0, 0, 0),
-        camOffset: new THREE.Vector3(-52, 24, 68),
+        body: planetRigs.projects.group,
+        camOffset: computeSunlitOffset(planetRigs.projects.group.position, PLANETS.projects.focusDist),
       };
     case 'projectsLinks':
       return {
-        body: refs.projectsSat || refs.projectsGroup,
-        targetOffset: new THREE.Vector3(0, 0, 0),
-        camOffset: new THREE.Vector3(20, 8, 25),
+        body: refs.projectsSat || planetRigs.projects.group,
+        camOffset: computeSunlitOffset(
+          (refs.projectsSat || planetRigs.projects.group).position,
+          32,
+          0.32
+        ),
       };
     case 'experiences':
       return {
-        body: refs.experiencesGroup,
-        targetOffset: new THREE.Vector3(0, 0, 0),
-        camOffset: new THREE.Vector3(54, 24, 68),
+        body: planetRigs.experiences.group,
+        camOffset: computeSunlitOffset(planetRigs.experiences.group.position, PLANETS.experiences.focusDist),
       };
     case 'interests':
       return {
-        body: refs.interestsGroup,
-        targetOffset: new THREE.Vector3(0, 0, 0),
-        camOffset: new THREE.Vector3(-48, 24, 62),
+        body: planetRigs.interests.group,
+        camOffset: computeSunlitOffset(planetRigs.interests.group.position, PLANETS.interests.focusDist),
       };
     case 'gargantua':
       return {
@@ -895,10 +1144,9 @@ function focusOn(key) {
     cfg.body.getWorldPosition(bp);
     lastFollowedPos.copy(bp);
     hasLastFollowed = true;
-    const endTarget = bp.clone().add(cfg.targetOffset);
     cameraTransition = {
-      endTarget,
-      endPos: endTarget.clone().add(cfg.camOffset),
+      endTarget: bp.clone(),
+      endPos: bp.clone().add(cfg.camOffset),
     };
   } else {
     cameraTransition = {
@@ -949,18 +1197,32 @@ canvas.addEventListener('pointerup', (e) => {
   }
 });
 
-// Keyboard Handling (WASD / ZQSD-friendly + Arrows + Space/Shift/R/L)
+// Keyboard Controls (uses physical e.code so QWERTY & AZERTY both feel natural)
 window.addEventListener('keydown', (e) => {
   const code = e.code;
-  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) {
+  if (
+    ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'PageUp', 'PageDown'].includes(code)
+  ) {
     e.preventDefault();
   }
   keys.add(code);
 
   if (code === 'KeyR') {
     focusOn('system');
-  } else if (code === 'KeyL' && rocketStatus === 'flying') {
+  } else if (code === 'KeyV' && appMode === 'pilot' && rocketStatus === 'flying') {
+    toggleFlightAxisMode();
+  } else if (code === 'KeyO') {
+    if (rocketStatus === 'orbiting') leavePlanetOrbit();
+    else if (appMode === 'pilot' && rocketStatus === 'flying' && nearbyPlanetKey) {
+      startOrbitingPlanet(nearbyPlanetKey);
+    }
+  } else if (code === 'KeyL' && rocketStatus !== 'parked') {
     landRocketOnMoon();
+  } else if (
+    rocketStatus === 'orbiting' &&
+    (code === 'KeyW' || code === 'KeyS' || code === 'ArrowUp' || code === 'ArrowDown')
+  ) {
+    leavePlanetOrbit();
   } else if (
     appMode === 'orbit' &&
     (code === 'Space' || code === 'KeyW' || code === 'ArrowUp')
@@ -973,7 +1235,11 @@ window.addEventListener('keyup', (e) => {
   keys.delete(e.code);
 });
 
-window.addEventListener('blur', () => keys.clear());
+window.addEventListener('blur', () => {
+  keys.clear();
+  uiClimbHeld = false;
+  uiDiveHeld = false;
+});
 
 // ---------------------------------------------------------------------------
 // Resize Handling
@@ -989,44 +1255,63 @@ window.addEventListener('resize', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Proximity Sensor (Phase 3 Dossier Hook)
+// Proximity Sensor (triggers Approach Pill + Pop-Up Orbit Button)
 // ---------------------------------------------------------------------------
-function updateProximityBanner() {
-  if (appMode !== 'pilot' && rocketStatus !== 'flying') {
+function updateProximity() {
+  if (rocketStatus === 'parked') {
+    if (nearbyPlanetKey !== null) {
+      nearbyPlanetKey = null;
+      updateOrbitPromptUI();
+    }
     proximityPillEl.hidden = true;
     return;
   }
 
-  const rp = refs.rocketRig.position;
-  const checks = [
-    { key: 'moon', pos: refs.moonGroup.position, r: 58 },
-    { key: 'moonLinks', pos: refs.moonSat?.position, r: 28 },
-    { key: 'projects', pos: refs.projectsGroup.position, r: 68 },
-    { key: 'projectsLinks', pos: refs.projectsSat?.position, r: 32 },
-    { key: 'experiences', pos: refs.experiencesGroup.position, r: 68 },
-    { key: 'interests', pos: refs.interestsGroup.position, r: 58 },
-    { key: 'gargantua', pos: new THREE.Vector3(0, 0, 0), r: 230 },
-  ];
+  const rp = new THREE.Vector3();
+  refs.rocketRig.getWorldPosition(rp);
 
-  let nearest = null;
-  let bestDist = Infinity;
-  for (const c of checks) {
-    if (!c.pos) continue;
-    const d = rp.distanceTo(c.pos);
-    if (d < c.r && d < bestDist) {
-      bestDist = d;
-      nearest = c.key;
+  let closestPlanet = null;
+  let closestPlanetDist = Infinity;
+
+  for (const [key, cfg] of Object.entries(PLANETS)) {
+    const d = rp.distanceTo(planetRigs[key].group.position);
+    if (d < cfg.approachR && d < closestPlanetDist) {
+      closestPlanetDist = d;
+      closestPlanet = key;
     }
   }
 
-  if (nearest) {
+  if (closestPlanet !== nearbyPlanetKey) {
+    nearbyPlanetKey = closestPlanet;
+    updateOrbitPromptUI();
+  }
+
+  const satChecks = [
+    { key: 'moonLinks', pos: refs.moonSat?.position, r: 28 },
+    { key: 'projectsLinks', pos: refs.projectsSat?.position, r: 32 },
+  ];
+  let nearestLabelKey = closestPlanet;
+  let bestDist = closestPlanetDist;
+
+  for (const sc of satChecks) {
+    if (!sc.pos) continue;
+    const d = rp.distanceTo(sc.pos);
+    if (d < sc.r && d < bestDist) {
+      bestDist = d;
+      nearestLabelKey = sc.key;
+    }
+  }
+
+  if (rocketStatus === 'orbiting' && activeOrbitKey) {
+    proximityPillEl.hidden = true;
+  } else if (nearestLabelKey) {
     const dict = t();
     const label =
-      nearest === 'moonLinks'
+      nearestLabelKey === 'moonLinks'
         ? `${dict.nav.moon} · ${dict.nav.moonLinks}`
-        : nearest === 'projectsLinks'
+        : nearestLabelKey === 'projectsLinks'
           ? `${dict.nav.projects} · ${dict.nav.projectsLinks}`
-          : dict.nav[nearest];
+          : dict.nav[nearestLabelKey];
     proximityPillEl.textContent = `${dict.approachPrefix}: ${label}`;
     proximityPillEl.hidden = false;
   } else {
@@ -1043,6 +1328,16 @@ const tempCamTarget = new THREE.Vector3();
 const tempCamPos = new THREE.Vector3();
 const tempDelta = new THREE.Vector3();
 const tempNozzle = new THREE.Vector3();
+const tempWorldQuat = new THREE.Quaternion();
+const tempTargetQuat = new THREE.Quaternion();
+const tempBankQuat = new THREE.Quaternion();
+const tempBasisMat = new THREE.Matrix4();
+const tempTiltUp = new THREE.Vector3();
+const tempX = new THREE.Vector3();
+const tempY = new THREE.Vector3();
+const tempZ = new THREE.Vector3();
+const tempRadialOut = new THREE.Vector3();
+const tempRocketWP = new THREE.Vector3();
 
 let lastTime = performance.now();
 const startTime = lastTime;
@@ -1054,36 +1349,35 @@ function animate(now) {
   const elapsed = (now - startTime) / 1000;
   lastTime = now;
 
-  // 1. Slow graceful planetary orbits
-  orbitAngles.moon += ORBITS.moon.speed * dt;
-  orbitAngles.projects += ORBITS.projects.speed * dt;
-  orbitAngles.experiences += ORBITS.experiences.speed * dt;
-  orbitAngles.interests += ORBITS.interests.speed * dt;
+  // 1. Orbital Revolution + Faster Tilted Axial Spin + Gentle Precession
+  for (const [key, cfg] of Object.entries(PLANETS)) {
+    const rig = planetRigs[key];
+    rig.angle += cfg.orbitSpeed * dt;
+    polarToVec(cfg.orbitR, rig.angle, rig.group.position);
 
-  polarToVec(ORBITS.moon.radius, orbitAngles.moon, refs.moonGroup.position);
-  polarToVec(ORBITS.projects.radius, orbitAngles.projects, refs.projectsGroup.position);
-  polarToVec(ORBITS.experiences.radius, orbitAngles.experiences, refs.experiencesGroup.position);
-  polarToVec(ORBITS.interests.radius, orbitAngles.interests, refs.interestsGroup.position);
+    // Planet spins counter-clockwise around its tilted local +Y axis
+    rig.spinPivot.rotation.y += cfg.spinSpeed * dt;
+    // Precesses the tilted axis around world Y so poles & all biomes face the side and sun
+    rig.precessionPivot.rotation.y += cfg.precessionSpeed * dt;
+  }
 
-  // Subtle ambient rotation on planets & landmarks
-  if (refs.forgeRing) refs.forgeRing.rotateY(dt * 0.14);
-  if (refs.shuttleLane) refs.shuttleLane.rotateY(-dt * 0.36);
-  if (refs.experiencesPlanet) refs.experiencesPlanet.rotation.y += dt * 0.07;
-  if (refs.experiencesClouds) refs.experiencesClouds.rotation.y += dt * 0.04;
+  // Secondary landmark animations
+  if (refs.forgeRing) refs.forgeRing.rotateY(dt * 0.24);
+  if (refs.shuttleLane) refs.shuttleLane.rotateY(-dt * 0.45);
+  if (refs.experiencesClouds) refs.experiencesClouds.rotation.y += dt * 0.05;
   for (const s of refs.interestsSpinners) s.obj.rotation.y += dt * s.speed;
+  spaceDust.rotation.y += dt * 0.005;
 
-  // Gentle space dust drift
-  spaceDust.rotation.y += dt * 0.006;
-
-  // 2. Orbit the 2 scaled-up satellites around Moon & Projects
+  // 2. Orbit the 2 bigger satellites
   if (refs.moonSat) {
     const a = elapsed * SAT_CONFIG.moon.speed + SAT_CONFIG.moon.phase;
+    const mp = planetRigs.moon.group.position;
     refs.moonSat.position.set(
-      refs.moonGroup.position.x + Math.cos(a) * SAT_CONFIG.moon.orbitRadius,
-      refs.moonGroup.position.y + Math.sin(a * 0.7) * SAT_CONFIG.moon.bobAmp,
-      refs.moonGroup.position.z + Math.sin(a) * SAT_CONFIG.moon.orbitRadius
+      mp.x + Math.cos(a) * SAT_CONFIG.moon.orbitRadius,
+      mp.y + Math.sin(a * 0.7) * SAT_CONFIG.moon.bobAmp,
+      mp.z + Math.sin(a) * SAT_CONFIG.moon.orbitRadius
     );
-    refs.moonSat.lookAt(refs.moonGroup.position);
+    refs.moonSat.lookAt(mp);
     refs.moonSatArrays.forEach((arr, i) => {
       arr.rotation.x = Math.sin(elapsed * 0.6 + i) * 0.18;
     });
@@ -1091,30 +1385,100 @@ function animate(now) {
 
   if (refs.projectsSat) {
     const a = elapsed * SAT_CONFIG.projects.speed + SAT_CONFIG.projects.phase;
+    const pp = planetRigs.projects.group.position;
     refs.projectsSat.position.set(
-      refs.projectsGroup.position.x + Math.cos(a) * SAT_CONFIG.projects.orbitRadius,
-      refs.projectsGroup.position.y + Math.sin(a * 0.65) * SAT_CONFIG.projects.bobAmp,
-      refs.projectsGroup.position.z + Math.sin(a) * SAT_CONFIG.projects.orbitRadius
+      pp.x + Math.cos(a) * SAT_CONFIG.projects.orbitRadius,
+      pp.y + Math.sin(a * 0.65) * SAT_CONFIG.projects.bobAmp,
+      pp.z + Math.sin(a) * SAT_CONFIG.projects.orbitRadius
     );
-    refs.projectsSat.lookAt(refs.projectsGroup.position);
+    refs.projectsSat.lookAt(pp);
     refs.projectsSatArrays.forEach((arr, i) => {
       arr.rotation.x = Math.sin(elapsed * 0.5 + i + 1) * 0.18;
     });
   }
 
-  // 3. Rocket Physics (Parked on Moon vs Flying in Space)
+  // 3. Rocket Behavior (Parked | Free 3D Flight | Auto-Orbit Opposite Planet Spin)
   let boosting = false;
-  let thrustIntensity = 0;
+  let targetThrust = 0;
 
   if (rocketStatus === 'parked') {
-    flightBlend = THREE.MathUtils.lerp(flightBlend, 0, 1 - Math.exp(-6 * dt));
-    refs.rocketRig.position.set(
-      refs.moonGroup.position.x,
-      refs.moonGroup.position.y + MOON_PAD_Y,
-      refs.moonGroup.position.z
+    flightBlend = 0;
+    targetThrust = 0;
+    // Rocket is mounted as child of planetRigs.moon.spinPivot — rides tilt & spin automatically
+  } else if (rocketStatus === 'orbiting' && activeOrbitKey) {
+    flightBlend = THREE.MathUtils.lerp(flightBlend, 1, 1 - Math.exp(-5 * dt));
+
+    const rig = planetRigs[activeOrbitKey];
+    const cfg = PLANETS[activeOrbitKey];
+
+    // Increasing angle in (cos a, 0, sin a) runs CLOCKWISE from local +Y = strictly opposite
+    // to spinPivot.rotation.y += +spinSpeed * dt (counter-clockwise from local +Y)
+    autoOrbitAngle += cfg.rocketOrbitSpeed * dt;
+    autoOrbitR = THREE.MathUtils.lerp(autoOrbitR, cfg.rocketOrbitR, 1 - Math.exp(-2.8 * dt));
+    autoOrbitY = THREE.MathUtils.lerp(autoOrbitY, 0, 1 - Math.exp(-2.8 * dt));
+
+    const localPos = tempVec.set(
+      Math.cos(autoOrbitAngle) * autoOrbitR,
+      autoOrbitY,
+      Math.sin(autoOrbitAngle) * autoOrbitR
     );
-    refs.rocketRig.rotation.set(0, 0, 0);
+    const localTan = tempForward.set(
+      -Math.sin(autoOrbitAngle),
+      0,
+      Math.cos(autoOrbitAngle)
+    ).normalize();
+
+    rig.tiltFrame.updateMatrixWorld(true);
+    rig.tiltFrame.getWorldQuaternion(tempWorldQuat);
+
+    refs.rocketRig.position.copy(localPos).applyMatrix4(rig.tiltFrame.matrixWorld);
+    const worldTan = localTan.applyQuaternion(tempWorldQuat).normalize();
+    tempTiltUp.copy(UP).applyQuaternion(tempWorldQuat).normalize();
+
+    // Build right-handed basis where -Z (rocket nose) points along worldTan
+    tempZ.copy(worldTan).negate();
+    tempY.copy(tempTiltUp).projectOnPlane(tempZ).normalize();
+    if (tempY.lengthSq() < 0.001) tempY.set(0, 1, 0);
+    tempX.crossVectors(tempY, tempZ).normalize();
+    tempBasisMat.makeBasis(tempX, tempY, tempZ);
+    tempTargetQuat.setFromRotationMatrix(tempBasisMat);
+    // Subtle inward banking while cruising in orbit
+    tempBankQuat.setFromAxisAngle(worldTan, 0.28);
+    tempTargetQuat.premultiply(tempBankQuat);
+    refs.rocketRig.quaternion.slerp(tempTargetQuat, 1 - Math.exp(-6 * dt));
+
+    targetThrust = 0.42;
+
+    flight.trailTimer += dt;
+    if (flight.trailTimer > 0.05) {
+      flight.trailTimer = 0;
+      tempNozzle.copy(refs.rocketRig.position).addScaledVector(worldTan, -refs.rocketHalfLen * 1.15);
+      spawnTrailPuff(tempNozzle, false);
+    }
+
+    if (appMode === 'pilot') {
+      const desiredFov = 46;
+      if (Math.abs(camera.fov - desiredFov) > 0.05) {
+        camera.fov = THREE.MathUtils.lerp(camera.fov, desiredFov, 1 - Math.exp(-4 * dt));
+        camera.updateProjectionMatrix();
+      }
+      tempRadialOut.copy(refs.rocketRig.position).sub(rig.group.position).normalize();
+      tempCamPos
+        .copy(refs.rocketRig.position)
+        .addScaledVector(worldTan, -24)
+        .addScaledVector(tempRadialOut, 16)
+        .addScaledVector(tempTiltUp, 8);
+      tempCamTarget
+        .copy(refs.rocketRig.position)
+        .lerp(rig.group.position, 0.48);
+
+      const alpha = 1 - Math.exp(-5 * dt);
+      camera.position.lerp(tempCamPos, alpha);
+      controls.target.lerp(tempCamTarget, alpha);
+      camera.lookAt(controls.target);
+    }
   } else {
+    // Free 3D flight ('flying')
     flightBlend = THREE.MathUtils.lerp(flightBlend, 1, 1 - Math.exp(-4.5 * dt));
 
     let fwdInput = 0;
@@ -1122,72 +1486,92 @@ function animate(now) {
     let climbInput = 0;
 
     if (appMode === 'pilot') {
-      if (keys.has('KeyW') || keys.has('ArrowUp')) fwdInput += 1;
-      if (keys.has('KeyS') || keys.has('ArrowDown')) fwdInput -= 1;
       if (keys.has('KeyA') || keys.has('ArrowLeft')) turnInput += 1;
       if (keys.has('KeyD') || keys.has('ArrowRight')) turnInput -= 1;
-      if (keys.has('KeyE')) climbInput += 1;
-      if (keys.has('KeyQ')) climbInput -= 1;
-      boosting = (keys.has('ShiftLeft') || keys.has('ShiftRight')) && fwdInput >= 0;
+
+      if (flightAxisMode === 'vertical') {
+        // Dedicated 3D Up / Down Mode: W/S & ↑/↓ climb/dive vertically
+        if (keys.has('KeyW') || keys.has('ArrowUp')) climbInput += 1;
+        if (keys.has('KeyS') || keys.has('ArrowDown')) climbInput -= 1;
+      } else {
+        // Cruise Mode: W/S thrust forward/back
+        if (keys.has('KeyW') || keys.has('ArrowUp')) fwdInput += 1;
+        if (keys.has('KeyS') || keys.has('ArrowDown')) fwdInput -= 1;
+      }
+
+      // Always-available vertical keys (safe on QWERTY & French AZERTY) + hold buttons
+      if (keys.has('Space') || keys.has('KeyE') || keys.has('PageUp') || uiClimbHeld) climbInput += 1;
+      if (keys.has('KeyC') || keys.has('PageDown') || uiDiveHeld) climbInput -= 1;
+      climbInput = THREE.MathUtils.clamp(climbInput, -1, 1);
+
+      boosting =
+        (keys.has('ShiftLeft') || keys.has('ShiftRight')) &&
+        (fwdInput > 0 || climbInput !== 0);
     }
 
     const turnRate = 1.65;
     flight.yaw += turnInput * turnRate * dt;
 
-    const maxSpeed = boosting ? 155 : 92;
-    const accel = boosting ? 140 : 78;
+    const maxSpeed = boosting ? 158 : 96;
+    const accel = boosting ? 145 : 82;
 
     if (fwdInput !== 0) {
       flight.speed += fwdInput * accel * dt;
-      flight.speed = THREE.MathUtils.clamp(flight.speed, -32, maxSpeed);
-      thrustIntensity = fwdInput > 0 ? (boosting ? 1.85 : 1.0) : 0.3;
+      flight.speed = THREE.MathUtils.clamp(flight.speed, -34, maxSpeed);
     } else {
-      flight.speed *= Math.exp(-1.7 * dt);
-      thrustIntensity = boosting ? 1.1 : 0.25;
+      flight.speed *= Math.exp(-1.9 * dt);
+      if (Math.abs(flight.speed) < 0.25) flight.speed = 0;
     }
 
+    const maxVert = boosting ? 110 : 68;
     if (climbInput !== 0) {
-      flight.verticalVel = THREE.MathUtils.lerp(flight.verticalVel, climbInput * 56, 1 - Math.exp(-4 * dt));
+      flight.verticalVel = THREE.MathUtils.lerp(
+        flight.verticalVel,
+        climbInput * maxVert,
+        1 - Math.exp(-4.5 * dt)
+      );
     } else {
-      flight.verticalVel *= Math.exp(-3.2 * dt);
+      flight.verticalVel *= Math.exp(-3.4 * dt);
+      if (Math.abs(flight.verticalVel) < 0.25) flight.verticalVel = 0;
     }
 
-    // Move along forward direction (-Z rotated by yaw)
-    tempForward.set(0, 0, -1).applyAxisAngle(Y_AXIS, flight.yaw);
+    // Move along forward vector (-Z rotated by yaw) + vertical Y axis
+    tempForward.set(0, 0, -1).applyAxisAngle(UP, flight.yaw);
     refs.rocketRig.position.addScaledVector(tempForward, flight.speed * dt);
     refs.rocketRig.position.y += flight.verticalVel * dt;
 
-    // Visual banking & climb pitch
-    flight.bankAngle = THREE.MathUtils.lerp(flight.bankAngle, turnInput * 0.38, 1 - Math.exp(-7 * dt));
-    flight.pitchAngle = THREE.MathUtils.lerp(
-      flight.pitchAngle,
-      THREE.MathUtils.clamp(flight.verticalVel / 140, -0.35, 0.35),
-      1 - Math.exp(-7 * dt)
-    );
+    // Expressive 3D pitch (steeper in Up/Down Mode) + roll banking
+    const maxPitch = flightAxisMode === 'vertical' ? 1.25 : 0.65;
+    const desiredPitch =
+      climbInput !== 0
+        ? climbInput * maxPitch
+        : THREE.MathUtils.clamp(flight.verticalVel / 95, -maxPitch, maxPitch);
+
+    flight.bankAngle = THREE.MathUtils.lerp(flight.bankAngle, turnInput * 0.36, 1 - Math.exp(-7 * dt));
+    flight.pitchAngle = THREE.MathUtils.lerp(flight.pitchAngle, desiredPitch, 1 - Math.exp(-6.5 * dt));
     refs.rocketRig.rotation.order = 'YXZ';
     refs.rocketRig.rotation.set(flight.pitchAngle, flight.yaw, flight.bankAngle);
 
-    // Gentle hover bob when hovering in Orbit View
-    if (appMode === 'orbit' && Math.abs(flight.speed) < 2) {
-      refs.rocketRig.position.y += Math.sin(elapsed * 2.2) * 0.04;
+    // Flame cuts completely to 0 when stationary / not actively thrusting
+    const isActivelyThrusting = fwdInput !== 0 || climbInput !== 0;
+    if (isActivelyThrusting) {
+      targetThrust = boosting ? 1.55 : fwdInput < 0 ? 0.45 : 1.0;
+    } else {
+      targetThrust = 0;
     }
 
-    // Planet collision avoidance (slide smoothly outside each core)
-    const colliders = [
-      { pos: refs.moonGroup.position, r: ORBITS.moon.coreRadius + 10 },
-      { pos: refs.projectsGroup.position, r: ORBITS.projects.coreRadius + 13 },
-      { pos: refs.experiencesGroup.position, r: ORBITS.experiences.coreRadius + 11 },
-      { pos: refs.interestsGroup.position, r: ORBITS.interests.coreRadius + 11 },
-    ];
-    for (const c of colliders) {
-      const dist = refs.rocketRig.position.distanceTo(c.pos);
-      if (dist < c.r && dist > 0.001) {
-        tempVec.copy(refs.rocketRig.position).sub(c.pos).normalize();
-        refs.rocketRig.position.copy(c.pos).addScaledVector(tempVec, c.r);
+    // Collision avoidance against planets
+    for (const [key, cfg] of Object.entries(PLANETS)) {
+      const pPos = planetRigs[key].group.position;
+      const minDist = cfg.coreR + 10;
+      const dist = refs.rocketRig.position.distanceTo(pPos);
+      if (dist < minDist && dist > 0.001) {
+        tempVec.copy(refs.rocketRig.position).sub(pPos).normalize();
+        refs.rocketRig.position.copy(pPos).addScaledVector(tempVec, minDist);
       }
     }
 
-    // Gargantua inner gravity deflection & outer tether warnings
+    // 3D spherical safety bounds around Gargantua and outer system
     const rFromCenter = refs.rocketRig.position.length();
     let warningMsg = '';
     if (rFromCenter < GARGANTUA_MIN_R && rFromCenter > 0.001) {
@@ -1208,73 +1592,81 @@ function animate(now) {
         hudWarningEl.hidden = true;
       }
       valSpeedEl.textContent = `${Math.round(Math.hypot(flight.speed, flight.verticalVel))}`;
+      const yVal = Math.round(refs.rocketRig.position.y);
+      valElevEl.textContent = `${yVal > 0 ? '+' : ''}${yVal} m`;
       valAltEl.textContent = `${Math.round(rFromCenter)} m`;
       boostChipEl.hidden = !boosting;
+
+      // Chase camera follows rocket through full 3D climbs & dives
+      const desiredFov = boosting ? 54 : 46;
+      if (Math.abs(camera.fov - desiredFov) > 0.05) {
+        camera.fov = THREE.MathUtils.lerp(camera.fov, desiredFov, 1 - Math.exp(-5 * dt));
+        camera.updateProjectionMatrix();
+      }
+      tempCamTarget.copy(refs.rocketRig.position).addScaledVector(tempForward, 10);
+      tempCamPos
+        .copy(refs.rocketRig.position)
+        .addScaledVector(tempForward, boosting ? -34 : -27)
+        .add(new THREE.Vector3(0, 9.5 - flight.pitchAngle * 6.0, 0));
+
+      const camAlpha = 1 - Math.exp(-5.5 * dt);
+      camera.position.lerp(tempCamPos, camAlpha);
+      controls.target.lerp(tempCamTarget, camAlpha);
+      camera.lookAt(controls.target);
     }
 
-    // Emit warm thruster trail puffs behind the nozzle
-    if (thrustIntensity > 0.35 || Math.abs(flight.speed) > 12) {
+    // Emit trail puffs ONLY while thruster is actively firing
+    if (targetThrust > 0.15) {
       flight.trailTimer += dt;
-      if (flight.trailTimer > (boosting ? 0.015 : 0.032)) {
+      if (flight.trailTimer > (boosting ? 0.016 : 0.032)) {
         flight.trailTimer = 0;
+        tempForward.set(0, 0, -1).applyEuler(refs.rocketRig.rotation);
         tempNozzle.copy(refs.rocketRig.position).addScaledVector(tempForward, -refs.rocketHalfLen * 1.15);
         spawnTrailPuff(tempNozzle, boosting);
       }
     }
   }
 
-  // Smoothly tilt rocket from upright (+Y parked on pad) to nose-first (-Z flying)
+  // Smooth tilt from upright (+Y on pad) to nose-first (-Z in space)
   refs.rocketTilt.rotation.x = -Math.PI * 0.5 * flightBlend;
   refs.rocketTilt.position.set(0, 0, refs.rocketHalfLen * flightBlend);
 
-  // Dynamic EngineFlame scale & warm nozzle glow
+  // EngineFlame cutoff: completely hidden & zero light when not moving / not thrusting
+  thrustLevel = THREE.MathUtils.lerp(thrustLevel, targetThrust, 1 - Math.exp(-10 * dt));
   if (refs.engineFlame) {
-    const basePulse =
-      rocketStatus === 'parked'
-        ? 0.28 + Math.sin(elapsed * 14) * 0.05
-        : Math.max(0.45, thrustIntensity) * (0.92 + Math.sin(elapsed * 28) * 0.16);
-    refs.engineFlame.scale.set(
-      refs.rocketBaseFlameScale.x * (boosting ? 1.18 : 0.9),
-      refs.rocketBaseFlameScale.y * basePulse,
-      refs.rocketBaseFlameScale.z * (boosting ? 1.18 : 0.9)
-    );
-    if (refs.flameLight) {
-      refs.flameLight.intensity = rocketStatus === 'parked' ? 0.55 : boosting ? 4.2 : 2.1;
+    if (thrustLevel < 0.03) {
+      refs.engineFlame.visible = false;
+      refs.engineFlame.scale.set(0, 0, 0);
+      if (refs.flameLight) refs.flameLight.intensity = 0;
+    } else {
+      refs.engineFlame.visible = true;
+      const flicker = 0.90 + Math.sin(elapsed * 28) * 0.10;
+      const wScale = 0.85 + thrustLevel * 0.18;
+      refs.engineFlame.scale.set(
+        refs.rocketBaseFlameScale.x * wScale,
+        refs.rocketBaseFlameScale.y * thrustLevel * flicker,
+        refs.rocketBaseFlameScale.z * wScale
+      );
+      if (refs.flameLight) {
+        refs.flameLight.intensity = boosting ? 3.8 : Math.min(2.6, thrustLevel * 2.1);
+      }
     }
   }
 
   updateTrail(dt);
-  updateProximityBanner();
+  updateProximity();
 
-  // 4. Camera Logic (Pilot Chase vs Dynamic Orbit Tracking)
-  if (appMode === 'pilot') {
-    const desiredFov = boosting ? 54 : 46;
-    if (Math.abs(camera.fov - desiredFov) > 0.05) {
-      camera.fov = THREE.MathUtils.lerp(camera.fov, desiredFov, 1 - Math.exp(-5 * dt));
-      camera.updateProjectionMatrix();
-    }
-
-    tempCamTarget.copy(refs.rocketRig.position).addScaledVector(tempForward, 10);
-    tempCamPos
-      .copy(refs.rocketRig.position)
-      .addScaledVector(tempForward, boosting ? -34 : -27)
-      .add(new THREE.Vector3(0, 9.5, 0));
-
-    const camAlpha = 1 - Math.exp(-5.5 * dt);
-    camera.position.lerp(tempCamPos, camAlpha);
-    controls.target.lerp(tempCamTarget, camAlpha);
-    camera.lookAt(controls.target);
-  } else {
+  // 4. Orbit View Camera Tracking (moves smoothly along with spinning/orbiting bodies)
+  if (appMode === 'orbit') {
     if (Math.abs(camera.fov - 45) > 0.05) {
       camera.fov = THREE.MathUtils.lerp(camera.fov, 45, 1 - Math.exp(-5 * dt));
       camera.updateProjectionMatrix();
     }
 
-    // Shift camera & OrbitControls target along with moving followed body
     if (followedBody) {
-      followedBody.getWorldPosition(tempVec);
+      followedBody.getWorldPosition(tempRocketWP);
       if (hasLastFollowed) {
-        tempDelta.copy(tempVec).sub(lastFollowedPos);
+        tempDelta.copy(tempRocketWP).sub(lastFollowedPos);
         camera.position.add(tempDelta);
         controls.target.add(tempDelta);
         if (cameraTransition) {
@@ -1282,7 +1674,7 @@ function animate(now) {
           cameraTransition.endTarget.add(tempDelta);
         }
       }
-      lastFollowedPos.copy(tempVec);
+      lastFollowedPos.copy(tempRocketWP);
       hasLastFollowed = true;
     }
 
@@ -1301,7 +1693,7 @@ function animate(now) {
     controls.update();
   }
 
-  // Keep Gargantua's gravitationally lensed halo upright and facing camera
+  // Keep Gargantua's lensed halo upright & facing camera
   if (refs.haloBillboard) {
     refs.haloBillboard.rotation.y = Math.atan2(camera.position.x, camera.position.z);
   }
@@ -1309,7 +1701,6 @@ function animate(now) {
   composer.render();
 }
 
-// Apply initial language before first frame
 applyLanguage(currentLang);
 requestAnimationFrame(animate);
 initScene();

@@ -5,7 +5,7 @@ export function detectInitialLang() {
     const saved = localStorage.getItem(LANG_STORAGE_KEY);
     if (saved === 'en' || saved === 'fr') return saved;
   } catch {
-    // Ignore storage access errors (private browsing, etc.)
+    // Ignore storage access errors
   }
   const browser = (navigator.language || 'en').toLowerCase();
   return browser.startsWith('fr') ? 'fr' : 'en';
@@ -25,14 +25,25 @@ export const TRANSLATIONS = {
 
     badgeOrbit: 'Space Portfolio · Orbit View',
     badgePilot: 'Space Portfolio · Flight Mode',
-    hintOrbit: 'Drag to orbit · Scroll to zoom · Click a planet · R reset · W/Space to fly',
-    hintPilot: 'W/S thrust · A/D turn · Q/E altitude · Shift boost · L land on Moon',
+    badgeOrbiting: (name) => `Auto-Orbit · ${name}`,
+
+    hintOrbit: 'Drag to orbit · Scroll to zoom · Click a planet · R reset · W to fly',
+    hintCruise: 'W/S thrust · A/D turn · Space/E up · C down · Shift boost · V Up/Down mode · L land',
+    hintVertical: 'W/S up & down · A/D turn · Shift boost · V Cruise mode · O orbit · L land',
+    hintOrbiting: 'Orbiting opposite planet spin · O or W/S to leave orbit · L land on Moon',
 
     btnPilot: 'Fly Rocket',
     btnOrbit: 'Orbit View',
     btnLand: 'Land on Moon',
+    btnModeCruise: 'Cruise',
+    btnModeVertical: 'Up / Down',
+    btnUp: 'Up',
+    btnDown: 'Down',
+    btnOrbitPlanet: (name) => `Orbit ${name}`,
+    btnLeaveOrbit: 'Leave Orbit',
 
     speedLabel: 'SPD',
+    elevLabel: 'Y',
     altLabel: 'DIST',
     boostLabel: 'BOOST',
     horizonWarning: 'Event Horizon Proximity — Deflecting Course',
@@ -75,14 +86,25 @@ export const TRANSLATIONS = {
 
     badgeOrbit: 'E-Portfolio Spatial · Vue Orbite',
     badgePilot: 'E-Portfolio Spatial · Mode Pilotage',
-    hintOrbit: 'Glisser pour pivoter · Molette pour zoomer · Cliquer une planète · R reset · Z/Espace pour voler',
-    hintPilot: 'W/Z/↑ avancer · S/↓ reculer · A/Q/← D/→ tourner · Q/E altitude · Shift boost · L atterrir',
+    badgeOrbiting: (name) => `Orbite Auto · ${name}`,
+
+    hintOrbit: 'Glisser pour pivoter · Molette pour zoomer · Cliquer une planète · R reset · Z/W voler',
+    hintCruise: 'W/Z/S avancer · A/Q/D tourner · Espace/E monter · C descendre · Shift boost · V Haut/Bas · L atterrir',
+    hintVertical: 'W/Z monter · S descendre · A/Q/D tourner · Shift boost · V Croisière · O orbite · L atterrir',
+    hintOrbiting: 'Orbite opposée à la rotation · O ou W/Z/S quitter · L atterrir sur la Lune',
 
     btnPilot: 'Piloter la fusée',
     btnOrbit: 'Vue orbite',
     btnLand: 'Atterrir sur la Lune',
+    btnModeCruise: 'Croisière',
+    btnModeVertical: 'Haut / Bas',
+    btnUp: 'Monter',
+    btnDown: 'Descendre',
+    btnOrbitPlanet: (name) => `Orbiter : ${name}`,
+    btnLeaveOrbit: 'Quitter l’orbite',
 
     speedLabel: 'VIT',
+    elevLabel: 'Y',
     altLabel: 'DIST',
     boostLabel: 'BOOST',
     horizonWarning: "Proximité de l'horizon des événements — Correction de trajectoire",

@@ -1,11 +1,10 @@
 :root {
   --bg: #03050b;
-  --glass: rgba(10, 15, 29, 0.72);
-  --glass-strong: rgba(12, 18, 36, 0.86);
+  --glass: rgba(10, 15, 29, 0.74);
+  --glass-strong: rgba(12, 18, 36, 0.88);
   --border: rgba(148, 179, 255, 0.22);
-  --border-soft: rgba(255, 255, 255, 0.1);
   --text: #eef3ff;
-  --muted: rgba(214, 226, 255, 0.7);
+  --muted: rgba(214, 226, 255, 0.72);
   --accent: #f5b951;
   --accent-cool: #55d6ff;
   --ok: #4ade80;
@@ -182,11 +181,16 @@ body.pilot-mode .hud-badge .dot {
   box-shadow: 0 0 12px var(--accent);
 }
 
+body.auto-orbit-mode .hud-badge .dot {
+  background: var(--accent-cool);
+  box-shadow: 0 0 12px var(--accent-cool);
+}
+
 .proximity-pill {
   padding: 6px 12px;
   border-radius: 999px;
   background: rgba(85, 214, 255, 0.14);
-  border: 1px solid rgba(85, 214, 255, 0.4);
+  border: 1px solid rgba(85, 214, 255, 0.42);
   backdrop-filter: blur(10px);
   font-size: 12px;
   font-weight: 500;
@@ -270,46 +274,28 @@ body.pilot-mode .hud-action.primary {
   color: #07131e;
 }
 
-/* Subtle Hint Above Bottom Bar */
-.hud-hint {
-  position: fixed;
-  bottom: 70px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 9;
-  padding: 5px 13px;
-  border-radius: 999px;
-  background: rgba(4, 7, 15, 0.58);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 11px;
-  color: var(--muted);
-  white-space: nowrap;
-  pointer-events: none;
-  backdrop-filter: blur(8px);
-}
-
-/* Flight Telemetry Pill */
+/* Flight Telemetry + 3D Up/Down Bar */
 .flight-hud {
   position: fixed;
   top: 62px;
   left: 16px;
-  z-index: 10;
+  z-index: 11;
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  padding: 7px 14px;
+  gap: 10px;
+  padding: 6px 10px 6px 14px;
   border-radius: 999px;
   background: var(--glass);
   border: 1px solid rgba(245, 185, 81, 0.35);
   backdrop-filter: blur(12px);
   font-variant-numeric: tabular-nums;
-  pointer-events: none;
 }
 
 .telem-item {
   display: inline-flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 5px;
 }
 
 .telem-label {
@@ -320,7 +306,7 @@ body.pilot-mode .hud-action.primary {
 }
 
 .telem-val {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--text);
 }
@@ -332,7 +318,7 @@ body.pilot-mode .hud-action.primary {
 }
 
 .boost-chip {
-  padding: 2px 8px;
+  padding: 2px 7px;
   border-radius: 999px;
   font-size: 10px;
   font-weight: 800;
@@ -340,6 +326,134 @@ body.pilot-mode .hud-action.primary {
   background: rgba(245, 185, 81, 0.25);
   color: #ffd37a;
   border: 1px solid rgba(245, 185, 81, 0.55);
+}
+
+.flight-mini-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 179, 255, 0.28);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.flight-mini-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.flight-mini-btn.vertical-active {
+  background: rgba(85, 214, 255, 0.22);
+  border-color: rgba(85, 214, 255, 0.65);
+  color: #cff6ff;
+}
+
+.vert-pad {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.vert-btn {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text);
+  font-size: 9px;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.vert-btn:hover,
+.vert-btn.pressed {
+  background: var(--accent-cool);
+  border-color: var(--accent-cool);
+  color: #061420;
+}
+
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 9.5px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Pop-Up Orbit Action Button */
+.orbit-prompt {
+  position: fixed;
+  bottom: 102px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  animation: popIn 0.22s ease-out;
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.orbit-prompt-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(85, 214, 255, 0.72);
+  background: rgba(12, 34, 56, 0.88);
+  color: #e6fbff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  backdrop-filter: blur(14px);
+  cursor: pointer;
+  box-shadow: 0 8px 30px rgba(34, 198, 255, 0.24);
+  transition: transform 0.14s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.orbit-prompt-btn:hover {
+  transform: scale(1.03);
+  background: rgba(24, 62, 92, 0.94);
+  box-shadow: 0 10px 34px rgba(34, 198, 255, 0.36);
+}
+
+.orbit-prompt-btn.active-orbit {
+  border-color: rgba(245, 185, 81, 0.75);
+  background: rgba(46, 34, 14, 0.9);
+  color: #ffe8ba;
+  box-shadow: 0 8px 28px rgba(245, 185, 81, 0.25);
+}
+
+.orbit-ring-icon {
+  font-size: 15px;
+  line-height: 1;
 }
 
 .hud-warning {
@@ -357,6 +471,24 @@ body.pilot-mode .hud-action.primary {
   font-weight: 600;
   backdrop-filter: blur(10px);
   pointer-events: none;
+}
+
+/* Subtle Hint Above Bottom Bar */
+.hud-hint {
+  position: fixed;
+  bottom: 68px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: rgba(4, 7, 15, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  pointer-events: none;
+  backdrop-filter: blur(8px);
 }
 
 /* Bottom Focus Bar */
@@ -452,6 +584,9 @@ body.pilot-mode .hud-action.primary {
 @media (max-width: 780px) {
   .hud-hint {
     display: none;
+  }
+  .orbit-prompt {
+    bottom: 74px;
   }
   .focus-bar button {
     padding: 6px 10px;

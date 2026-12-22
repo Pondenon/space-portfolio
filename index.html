@@ -49,10 +49,7 @@
       </div>
     </header>
 
-    <!-- Subtle Contextual Control Hint -->
-    <p id="hud-hint" class="hud-hint"></p>
-
-    <!-- Flight Telemetry (visible in Pilot mode only) -->
+    <!-- Flight Telemetry + 3D Up/Down Controls (visible in Pilot mode) -->
     <div id="flight-hud" class="flight-hud" hidden>
       <div class="telem-item">
         <span id="lbl-speed" class="telem-label">SPD</span>
@@ -60,14 +57,44 @@
       </div>
       <div class="telem-sep"></div>
       <div class="telem-item">
+        <span id="lbl-elev" class="telem-label">Y</span>
+        <span id="val-elev" class="telem-val">0 m</span>
+      </div>
+      <div class="telem-sep"></div>
+      <div class="telem-item">
         <span id="lbl-alt" class="telem-label">DIST</span>
         <span id="val-alt" class="telem-val">265 m</span>
       </div>
       <div id="boost-chip" class="boost-chip" hidden>BOOST</div>
+
+      <div class="telem-sep"></div>
+
+      <button id="flight-axis-btn" type="button" class="flight-mini-btn" title="Toggle Cruise / Up-Down mode (V)">
+        <span id="flight-axis-label">Cruise</span>
+        <kbd>V</kbd>
+      </button>
+
+      <div class="vert-pad">
+        <button id="btn-climb" type="button" class="vert-btn" aria-label="Climb Up">▲</button>
+        <button id="btn-dive" type="button" class="vert-btn" aria-label="Dive Down">▼</button>
+      </div>
     </div>
+
     <div id="hud-warning" class="hud-warning" hidden></div>
 
-    <!-- Bottom Focus Bar (exact requested order, starts active on System) -->
+    <!-- Pop-Up Orbit Action Button (appears when approaching a planet or actively orbiting) -->
+    <div id="orbit-prompt" class="orbit-prompt" hidden>
+      <button id="orbit-prompt-btn" type="button" class="orbit-prompt-btn">
+        <span class="orbit-ring-icon" aria-hidden="true">◎</span>
+        <span id="orbit-prompt-text">Orbit Moon</span>
+        <kbd>O</kbd>
+      </button>
+    </div>
+
+    <!-- Subtle Contextual Control Hint -->
+    <p id="hud-hint" class="hud-hint"></p>
+
+    <!-- Bottom Focus Bar (exact order, starts active on System) -->
     <nav id="focus-bar" class="focus-bar" aria-label="Navigate solar system">
       <button type="button" data-focus="rocket" data-i18n="rocket" data-i18n-title="rocket">Rocket</button>
       <button type="button" data-focus="system" class="active" data-i18n="system" data-i18n-title="system">System</button>
