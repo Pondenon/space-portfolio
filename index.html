@@ -2,12 +2,48 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>space-portfolio</title>
+    <title>Jeremy Venencie — 3D Space Portfolio (Phase 1)</title>
   </head>
   <body>
-    <div id="app"></div>
+    <canvas id="scene-canvas" aria-label="Interactive 3D Space Portfolio"></canvas>
+
+    <!-- Loading Overlay -->
+    <div id="loader" role="status" aria-live="polite">
+      <div class="loader-card">
+        <p class="loader-kicker">PHASE 1 · ASSET CHECK</p>
+        <h1>Launching Orbit…</h1>
+        <div class="progress-track">
+          <div id="progress-bar" class="progress-fill"></div>
+        </div>
+        <div class="loader-meta">
+          <span id="loader-status">Preparing scene…</span>
+          <span id="loader-pct">0%</span>
+        </div>
+        <p id="loader-error" class="loader-error" hidden></p>
+      </div>
+    </div>
+
+    <!-- Minimal Phase 1 HUD -->
+    <header class="hud-top">
+      <div class="hud-badge">
+        <span class="dot"></span>
+        <span>Space Portfolio · Phase 1 Inspector</span>
+      </div>
+      <p class="hud-hint">Drag to orbit · Scroll to zoom · Right-drag to pan · R to reset</p>
+    </header>
+
+    <!-- 1-Click Focus Bar to Inspect Every Model -->
+    <nav id="focus-bar" class="focus-bar" aria-label="Focus camera on 3D assets">
+      <button data-focus="system" class="active">System</button>
+      <button data-focus="gargantua">Gargantua</button>
+      <button data-focus="moon">Moon + Rocket</button>
+      <button data-focus="forge">Forge World</button>
+      <button data-focus="experiences">Experiences</button>
+      <button data-focus="interests">Interests</button>
+      <button data-focus="satellite">Satellite</button>
+    </nav>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
