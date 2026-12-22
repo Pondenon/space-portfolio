@@ -423,29 +423,6 @@ body {
   pointer-events: none;
 }
 
-/* Touch Up/Down pad */
-.touch-pad {
-  position: fixed;
-  right: 18px;
-  bottom: 84px;
-  z-index: 16;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.touch-pad button {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid var(--border);
-  background: var(--glass);
-  color: var(--text);
-  font-size: 15px;
-  cursor: pointer;
-  backdrop-filter: blur(10px);
-}
-
 /* Right Sliding Info & Links Drawer (z-index above HUD so X is never blocked!) */
 .info-drawer {
   position: fixed;
@@ -814,19 +791,18 @@ body {
   background: var(--accent-cool);
   color: #071220;
 }
-
-/* Mobile / small screens */
+/* Narrow desktop windows (skip tablets so iPad Mini keeps every element) */
 @media (max-width: 768px) {
-  .hud-hint,
-  .minimap-wrap {
+  body:not(.is-tablet) .hud-hint,
+  body:not(.is-tablet) .minimap-wrap {
     display: none;
   }
 
-  .hud-pill-link span {
+  body:not(.is-tablet) .hud-pill-link span {
     display: none;
   }
 
-  .info-drawer {
+  body:not(.is-tablet) .info-drawer {
     top: auto;
     left: 10px;
     right: 10px;
@@ -835,3 +811,450 @@ body {
     max-height: 58vh;
   }
 }
+
+/* =========================================================
+   Touch Flight Controls (Phones & Tablets — both orientations)
+   ========================================================= */
+.touch-pad {
+  display: none;
+}
+
+.touch-pad[hidden] {
+  display: none !important;
+}
+
+/* Activate via JS class OR CSS touch media query (covers emulators & real devices) */
+body.is-touch .touch-pad:not([hidden]) {
+  position: fixed;
+  right: calc(20px + env(safe-area-inset-right));
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 20px;
+  pointer-events: none;
+  z-index: 22;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .touch-pad:not([hidden]) {
+    position: fixed;
+    right: calc(20px + env(safe-area-inset-right));
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+    pointer-events: none;
+    z-index: 22;
+  }
+}
+
+/* Inner layout & button styling (always active whenever .touch-pad is shown) */
+.touch-dpad,
+.touch-alt-stack {
+  pointer-events: auto;
+}
+
+.touch-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  grid-template-rows: repeat(3, 52px);
+  grid-template-areas:
+    ". up ."
+    "left . right"
+    ". down .";
+  gap: 6px;
+}
+
+.touch-dpad [data-touch="up"]    { grid-area: up; }
+.touch-dpad [data-touch="left"]  { grid-area: left; }
+.touch-dpad [data-touch="right"] { grid-area: right; }
+.touch-dpad [data-touch="down"]  { grid-area: down; }
+
+.touch-alt-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.touch-pad button {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(10, 16, 30, 0.65);
+  color: #f4f7ff;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+}
+
+.touch-pad button.touch-alt {
+  width: 54px;
+  height: 54px;
+  color: #9ed8ff;
+  border-color: rgba(125, 200, 255, 0.4);
+}
+
+.touch-pad button.is-pressed {
+  transform: scale(0.92);
+  background: rgba(88, 172, 255, 0.34);
+  border-color: rgba(145, 210, 255, 0.8);
+}
+
+/* =========================================================
+   Tablets (iPad Mini 6th portrait 744x1133 & landscape 1133x744)
+   Clean 2-row top bar — keeps EVERY element & label visible.
+   ========================================================= */
+body.is-tablet .hud-top,
+body.is-tablet .hud-left,
+body.is-tablet .hud-right {
+  transform: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+}
+
+body.is-tablet .hud-top {
+  top: calc(12px + env(safe-area-inset-top));
+  left: calc(14px + env(safe-area-inset-left));
+  right: calc(14px + env(safe-area-inset-right));
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+/* Row 1: status pills on the left, room reserved for Classic View + EN|FR on right */
+body.is-tablet .hud-left {
+  width: 100%;
+  justify-content: flex-start;
+  padding-right: 225px;
+  gap: 6px;
+}
+
+body.is-tablet #hud-classic-btn {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top));
+  right: calc(96px + env(safe-area-inset-right));
+  z-index: 16;
+  font-size: 11.5px;
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+
+body.is-tablet .lang-toggle {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top));
+  right: calc(14px + env(safe-area-inset-right));
+  z-index: 16;
+}
+
+/* Row 2: Quick links (with labels!) + i + flight actions on one tidy line */
+body.is-tablet .hud-right {
+  width: 100%;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+body.is-tablet .hud-badge,
+body.is-tablet .proximity-pill {
+  font-size: 11.5px;
+  padding: 6px 11px;
+  white-space: nowrap;
+}
+
+body.is-tablet .hud-pill-link {
+  font-size: 11px;
+  padding: 4px 8px;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+body.is-tablet .hud-action {
+  font-size: 11.5px;
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+
+body.is-tablet #hud-info-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+/* Tighter horizontal spacing on tablet portrait (744px) so Row 2 stays on 1 line */
+@media (max-width: 820px) {
+  body.is-tablet .hud-pill-link {
+    font-size: 10.5px;
+    padding: 4px 6px;
+    gap: 3px;
+  }
+
+  body.is-tablet .hud-action {
+    font-size: 11px;
+    padding: 5px 8px;
+  }
+
+  body.is-tablet .hud-right {
+    gap: 4px;
+  }
+}
+
+/* Push telemetry, hint, warning & drawer cleanly below the 2-row header */
+body.is-tablet #flight-hud {
+  top: calc(100px + env(safe-area-inset-top));
+  left: calc(14px + env(safe-area-inset-left));
+}
+
+body.is-tablet .hud-hint {
+  top: calc(100px + env(safe-area-inset-top));
+}
+
+body.is-tablet .hud-warning {
+  top: calc(154px + env(safe-area-inset-top));
+}
+
+body.is-tablet .info-drawer {
+  top: calc(98px + env(safe-area-inset-top));
+}
+
+@media (max-width: 900px) {
+  body.is-tablet .hud-hint {
+    top: calc(158px + env(safe-area-inset-top));
+    max-width: calc(100vw - 28px);
+    white-space: normal;
+    text-align: center;
+    font-size: 10.5px;
+  }
+
+  body.is-tablet .hud-warning {
+    top: calc(200px + env(safe-area-inset-top));
+  }
+}
+
+/* =========================================================
+   Smartphones (iPhone SE portrait 375x667 & landscape 667x375)
+   ========================================================= */
+body.is-phone #global-links,
+body.is-phone #hud-hint,
+body.is-phone #hud-vertical-btn,
+body.is-phone #minimap-wrap,
+body.is-phone #boost-chip,
+body.is-phone #flight-hud > .telem-item:first-child,
+body.is-phone #flight-hud > .telem-item:first-child + .telem-sep {
+  display: none !important;
+}
+
+/* Prevent transforms/filters from trapping fixed-position children */
+body.is-phone .hud-top,
+body.is-phone .hud-left,
+body.is-phone .hud-right {
+  transform: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+}
+
+body.is-phone .hud-top {
+  top: calc(8px + env(safe-area-inset-top));
+  left: calc(10px + env(safe-area-inset-left));
+  right: calc(10px + env(safe-area-inset-right));
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+body.is-phone .hud-left {
+  display: contents;
+}
+
+body.is-phone .hud-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+body.is-phone .hud-badge,
+body.is-phone .hud-action,
+body.is-phone #hud-classic-btn,
+body.is-phone .lang-toggle button {
+  font-size: 11px;
+  padding: 5px 9px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+body.is-phone #hud-info-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+/* Telemetry pill: compact, shows DIST & Y only (SPD hidden) */
+body.is-phone #flight-hud {
+  position: fixed;
+  top: calc(48px + env(safe-area-inset-top)) !important;
+  left: calc(10px + env(safe-area-inset-left)) !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  padding: 5px 10px;
+  gap: 8px;
+  font-size: 11px;
+  z-index: 12;
+}
+
+/* Split D-pad (left thumb) & Altitude stack (right thumb) */
+body.is-phone .touch-pad:not([hidden]) {
+  left: calc(14px + env(safe-area-inset-left));
+  right: calc(14px + env(safe-area-inset-right));
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0;
+}
+
+body.is-phone .touch-dpad {
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(3, 44px);
+  gap: 5px;
+}
+
+body.is-phone .touch-pad button {
+  width: 44px;
+  height: 44px;
+}
+
+body.is-phone .touch-pad button.touch-alt {
+  width: 48px;
+  height: 48px;
+}
+
+/* Hide bottom focus dock during Pilot mode; scrollable without duplicate Links chips in Orbit */
+body.is-phone.is-pilot .focus-bar {
+  display: none !important;
+}
+
+body.is-phone .focus-bar {
+  max-width: calc(100vw - 16px);
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  padding: 5px;
+}
+
+body.is-phone .focus-bar::-webkit-scrollbar {
+  display: none;
+}
+
+body.is-phone .focus-bar .nav-link-chip,
+body.is-phone .focus-bar .nav-divider {
+  display: none;
+}
+
+/* Readable bottom-sheet info drawer on phones */
+body.is-phone .info-drawer {
+  width: 100%;
+  max-width: 100vw;
+  left: 0;
+  right: 0;
+  top: auto;
+  bottom: 0;
+  height: 74vh;
+  border-radius: 18px 18px 0 0;
+}
+
+/* ---- Smartphone Portrait (e.g. iPhone SE 375x667) ---- */
+@media (orientation: portrait) {
+  body.is-phone .hud-right {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  body.is-phone .lang-toggle {
+    margin-left: auto;
+  }
+
+  body.is-phone #hud-classic-btn {
+    position: fixed;
+    top: calc(48px + env(safe-area-inset-top));
+    right: calc(10px + env(safe-area-inset-right));
+    margin: 0;
+    z-index: 12;
+  }
+
+  body.is-phone:not(.is-pilot) .hud-badge {
+    position: fixed;
+    top: calc(48px + env(safe-area-inset-top));
+    left: calc(10px + env(safe-area-inset-left));
+    z-index: 12;
+  }
+
+  body.is-phone.is-pilot .hud-badge {
+    display: none !important;
+  }
+
+  body.is-phone #proximity-pill {
+    position: fixed;
+    top: calc(84px + env(safe-area-inset-top));
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    font-size: 11px;
+    padding: 4px 10px;
+    z-index: 12;
+  }
+
+  body.is-phone #orbit-prompt {
+    position: fixed;
+    bottom: calc(174px + env(safe-area-inset-bottom)) !important;
+    left: 50% !important;
+    right: auto !important;
+    top: auto !important;
+    transform: translateX(-50%) !important;
+    font-size: 12px;
+    padding: 7px 14px;
+    white-space: nowrap;
+    z-index: 20;
+  }
+}
+
+/* ---- Smartphone Landscape (e.g. iPhone SE 667x375) ---- */
+@media (orientation: landscape) {
+  body.is-phone #proximity-pill {
+    position: fixed;
+    top: calc(48px + env(safe-area-inset-top));
+    right: calc(10px + env(safe-area-inset-right));
+    left: auto;
+    transform: none;
+    font-size: 11px;
+    padding: 4px 10px;
+    z-index: 12;
+  }
+
+  body.is-phone #orbit-prompt {
+    position: fixed;
+    bottom: calc(16px + env(safe-area-inset-bottom)) !important;
+    left: 50% !important;
+    right: auto !important;
+    top: auto !important;
+    transform: translateX(-50%) !important;
+    font-size: 12px;
+    padding: 7px 14px;
+    white-space: nowrap;
+    z-index: 20;
+  }
+}
+

@@ -47,7 +47,32 @@ export function createRocketController({ scene, rocketModel, rocketFlame, moonPl
   };
 
   const keys = new Set();
-  const touch = { up: false, down: false };
+
+  window.addEventListener('blur', () => {
+    keys.clear();
+    resetTouchInputs();
+  });
+
+
+  const touch = {
+    up: false,
+    down: false,
+    left: false,
+    right: false,
+    altUp: false,
+    altDown: false,
+  };
+
+  function setTouchInput(dir, active) {
+    if (Object.prototype.hasOwnProperty.call(touch, dir)) {
+      touch[dir] = Boolean(active);
+    }
+  }
+
+  function resetTouchInputs() {
+    for (const k of Object.keys(touch)) touch[k] = false;
+  }
+
 
   function attachToMoonPad() {
     if (moonPlanet?.padAnchor) {
@@ -63,7 +88,9 @@ export function createRocketController({ scene, rocketModel, rocketFlame, moonPl
     state.velocity.set(0, 0, 0);
     state.thrustLevel = 0;
     state.warningKey = null;
+    state.gargantuaDrift = 0;
     setFlameVisual(0, 0);
+    resetTouchInputs();
   }
 
   function detachToSpace(initialBoost = false) {
@@ -166,10 +193,12 @@ export function createRocketController({ scene, rocketModel, rocketFlame, moonPl
     state.orbitAngle = Math.atan2(rel.z, rel.x);
     state.orbitPlanet = planet;
     state.mode = 'orbiting';
+    const orbitR = planet.radius + planet.rocketOrbitExtra;
     state.speedDisplay = Number((orbitR * ROCKET_CONFIG.orbitSpeed * s).toFixed(1));
     state.distFromCenter = Math.round(group.position.length() * s);
     state.altitudeY = Math.round(group.position.y * s);
     state.velocity.set(0, 0, 0);
+    state.gargantuaDrift = 0;
     return true;
   }
 
@@ -189,6 +218,7 @@ export function createRocketController({ scene, rocketModel, rocketFlame, moonPl
     state.velocity.copy(tangent).multiplyScalar(22);
     state.orbitPlanet = null;
     state.mode = 'flying';
+    state.gargantuaDrift = 0;
   }
 
   function toggleOrbit() {
@@ -198,10 +228,6 @@ export function createRocketController({ scene, rocketModel, rocketFlame, moonPl
     }
     const target = getNearestPlanet(ROCKET_CONFIG.orbitTriggerExtra);
     if (target) startOrbit(target);
-  }
-
-  function setTouchInput(dir, active) {
-    if (dir === 'up' || dir === 'down') touch[dir] = Boolean(active);
   }
 
   function enterFlight() {
@@ -241,21 +267,21 @@ export function createRocketController({ scene, rocketModel, rocketFlame, moonPl
     }
 
     // Inputs via physical e.code (supports both QWERTY & French AZERTY automatically)
-    const fwd   = keys.has('KeyW') || keys.has('KeyZ') || keys.has('ArrowUp');
-    const back  = keys.has('KeyS') || keys.has('ArrowDown');
-    const left  = keys.has('KeyA') || keys.has('KeyQ') || keys.has('ArrowLeft');
-    const right = keys.has('KeyD') || keys.has('ArrowRight');
-    const climbKey = keys.has('Space') || keys.has('KeyE') || keys.has('PageUp') || touch.up;
-    const diveKey = keys.has('KeyC') || keys.has('PageDown') || touch.down;
-    const boost = keys.has('ShiftLeft') || keys.has('ShiftRight');
+    const fwd      = keys.has('KeyW') || keys.has('KeyZ') || keys.has('ArrowUp')    || touch.up;
+    const back     = keys.has('KeyS') || keys.has('ArrowDown')                      || touch.down;
+    const left     = keys.has('KeyA') || keys.has('KeyQ') || keys.has('ArrowLeft')  || touch.left;
+    const right    = keys.has('KeyD') || keys.has('ArrowRight')                     || touch.right;
+    const climbKey = keys.has('Space') || keys.has('KeyE') || keys.has('PageUp')    || touch.altUp;
+    const diveKey  = keys.has('KeyC') || keys.has('PageDown')                       || touch.altDown;
+    const boost    = keys.has('ShiftLeft') || keys.has('ShiftRight');
 
     state.warningKey = null;
 
     if (state.mode === 'landed') {
       group.getWorldPosition(_rocketWorld);
       state.speedDisplay = 0;
-      state.distFromCenter = Math.round(_rocketWorld.length());
-      state.altitudeY = Math.round(_rocketWorld.y);
+      state.distFromCenter = Math.round(_rocketWorld.length() * s);
+      state.altitudeY = Math.round(_rocketWorld.y * s);
       setFlameVisual(0, elapsed);
       return;
     }
@@ -288,9 +314,9 @@ export function createRocketController({ scene, rocketModel, rocketFlame, moonPl
         const orbitFlame = 0.36;
         state.thrustLevel += (orbitFlame - state.thrustLevel) * Math.min(1, delta * 8);
         setFlameVisual(state.thrustLevel, elapsed);
-        state.speedDisplay = Math.round(orbitR * ROCKET_CONFIG.orbitSpeed);
-        state.distFromCenter = Math.round(group.position.length());
-        state.altitudeY = Math.round(group.position.y);
+        state.speedDisplay = Number((orbitR * ROCKET_CONFIG.orbitSpeed * s).toFixed(1));
+        state.distFromCenter = Math.round(group.position.length() * s);
+        state.altitudeY = Math.round(group.position.y * s);
         return;
       }
     }
@@ -358,6 +384,49 @@ export function createRocketController({ scene, rocketModel, rocketFlame, moonPl
 
     group.position.addScaledVector(state.velocity, delta);
 
+    // Passive orbit around Gargantua when cruising without thrust
+    const targetDrift = isThrusting ? 0 : 1;
+    state.gargantuaDrift =
+      (state.gargantuaDrift ?? 0) +
+      (targetDrift - (state.gargantuaDrift ?? 0)) * Math.min(1, delta * (isThrusting ? 8 : 1.5));
+
+    let orbitSpeedUnit = 0;
+    let orbitTangX = 0;
+    let orbitTangZ = 0;
+    const orbitDir = -1; // matches Gargantua disk & planet orbit direction (use -1 to reverse)
+
+    if (state.gargantuaDrift > 0.001) {
+      const rx = group.position.x;
+      const rz = group.position.z;
+      const rXZ = Math.hypot(rx, rz);
+
+      if (rXZ > 1) {
+        // Kepler-style speed: faster close to Gargantua, gentler near outer planets
+        // Tune 60000 up/down to speed up or slow down the passive orbit
+        const orbitalSpeed = THREE.MathUtils.clamp(Math.sqrt(60000 / rXZ), 4, 18);
+        const dAngle = (orbitalSpeed / rXZ) * delta * state.gargantuaDrift * orbitDir;
+
+        const c = Math.cos(dAngle);
+        const sn = Math.sin(dAngle);
+        group.position.x = rx * c + rz * sn;
+        group.position.z = -rx * sn + rz * c;
+
+        orbitSpeedUnit = orbitalSpeed * state.gargantuaDrift;
+        orbitTangX = (rz / rXZ) * orbitDir;
+        orbitTangZ = (-rx / rXZ) * orbitDir;
+
+        // Gently turn nose along orbit only in Orbit View (never fights steering in Pilot Mode)
+        if (!isPilotMode) {
+          const targetYaw = Math.atan2(orbitTangX, orbitTangZ);
+          let diff = targetYaw - state.yaw;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          state.yaw += diff * Math.min(1, delta * 1.5);
+        }
+      }
+    }
+
+
     // Safe boundary around Gargantua
     const centerDist = group.position.length();
     if (centerDist < gargantua.safeRocketRadius) {
@@ -405,8 +474,13 @@ export function createRocketController({ scene, rocketModel, rocketFlame, moonPl
       }
     }
 
-    state.speedDisplay = Number((state.velocity.length() * s).toFixed(1));
-    state.distFromCenter = Math.round(group.position.length() * s);
+  const totalSpeed = Math.hypot(
+    state.velocity.x + orbitTangX * orbitSpeedUnit,
+    state.velocity.y,
+    state.velocity.z + orbitTangZ * orbitSpeedUnit
+  );
+  state.speedDisplay = Number((totalSpeed * s).toFixed(1));
+  state.distFromCenter = Math.round(group.position.length() * s);
     state.altitudeY = Math.round(group.position.y * s);
   }
 
@@ -423,6 +497,7 @@ export function createRocketController({ scene, rocketModel, rocketFlame, moonPl
     setTouchInput,
     getNearestPlanet,
     getForwardVector,
+    resetTouchInputs,
     update,
   };
 }

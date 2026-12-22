@@ -107,18 +107,84 @@ export function createHud({
     onLangChange('fr');
   });
 
-  touchPad.querySelectorAll('[data-touch]').forEach((btn) => {
+  const touchButtons = touchPad
+    ? Array.from(touchPad.querySelectorAll('[data-touch]'))
+    : [];
+  const touchResetters = [];
+
+  function releaseAllTouch() {
+    touchResetters.forEach((reset) => reset());
+  }
+
+  touchButtons.forEach((btn) => {
     const dir = btn.dataset.touch;
-    const set = (on) => (e) => {
+    const activePointers = new Set();
+
+    const sync = () => {
+      const pressed = activePointers.size > 0;
+      btn.classList.toggle('is-pressed', pressed);
+      onTouchKey?.(dir, pressed);
+    };
+
+    const reset = () => {
+      activePointers.clear();
+      btn.classList.remove('is-pressed');
+      onTouchKey?.(dir, false);
+    };
+    touchResetters.push(reset);
+
+    btn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      onTouchKey(dir, on);
+      try {
+        btn.setPointerCapture?.(e.pointerId);
+      } catch {
+        // Ignore if pointer capture isn't available
+      }
+      activePointers.add(e.pointerId);
+      sync();
+    });
+
+    const release = (e) => {
+      if (!activePointers.has(e.pointerId)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      activePointers.delete(e.pointerId);
+      sync();
     };
-    btn.addEventListener('pointerdown', set(true));
-    btn.addEventListener('pointerup', set(false));
-    btn.addEventListener('pointerleave', set(false));
-    btn.addEventListener('pointercancel', set(false));
+
+    btn.addEventListener('pointerup', release);
+    btn.addEventListener('pointercancel', release);
+    btn.addEventListener('lostpointercapture', release);
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
   });
+
+  window.addEventListener('blur', releaseAllTouch);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) releaseAllTouch();
+  });
+
+  function syncDeviceClasses() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const ua = navigator.userAgent || '';
+    const isIpadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+    const isMobileUA = /iPad|iPhone|iPod|Android|Mobile|Tablet/i.test(ua);
+    const isPrimaryTouch = window.matchMedia?.('(hover: none) and (pointer: coarse)').matches;
+
+    const isTouch = Boolean(isMobileUA || isIpadOS || isPrimaryTouch);
+    const isPhone = isTouch && Math.min(w, h) <= 500;
+    const isTablet = isTouch && !isPhone;
+
+    document.body.classList.toggle('is-touch', isTouch);
+    document.body.classList.toggle('is-phone', isPhone);
+    document.body.classList.toggle('is-tablet', isTablet);
+  }
+
+  syncDeviceClasses();
+  window.addEventListener('resize', syncDeviceClasses);
+  window.addEventListener('orientationchange', syncDeviceClasses);
+
 
   function applyLanguage(lang) {
     const t = TRANSLATIONS[lang];
@@ -229,7 +295,10 @@ export function createHud({
     verticalBtnText.textContent = rocketState.verticalMode ? t.btnUpDown : t.btnCruise;
     landBtn.hidden = !isPilot || rocketState.mode === 'landed';
     flightHud.hidden = !isPilot;
-    touchPad.hidden = !isPilot;
+    if (touchPad) touchPad.hidden = !isPilot;
+        document.body.classList.toggle('is-pilot', Boolean(isPilot));
+        if (!isPilot) releaseAllTouch();
+
   }
 
   function updateTelemetry(lang, rocketState, isBoosting, nearestPlanet) {
@@ -291,6 +360,7 @@ export function createHud({
   }
 
   function drawMinimap(planetList, satelliteList, rocketWorldPos, rocketYaw) {
+    if (document.body.classList.contains('is-phone')) return;
     const w = minimapCanvas.width;
     const h = minimapCanvas.height;
     const cx = w / 2;
