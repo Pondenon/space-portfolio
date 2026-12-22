@@ -4,6 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Jeremy Venencie — 3D Space Portfolio</title>
+    <meta
+      name="description"
+      content="Interactive 3D space e-portfolio of Jeremy Venencie — AI & Data Science engineering student at Toulouse INP – ENSEEIHT."
+    />
   </head>
   <body>
     <canvas id="scene-canvas" aria-label="Interactive 3D Space Portfolio"></canvas>
@@ -11,7 +15,7 @@
     <!-- Loading Overlay -->
     <div id="loader" role="status" aria-live="polite">
       <div class="loader-card">
-        <p id="loader-kicker" class="loader-kicker">PHASE 2 · FLIGHT SYSTEMS</p>
+        <p id="loader-kicker" class="loader-kicker">PHASE 3 · MISSION CONTROL</p>
         <h1 id="loader-heading">Igniting Thrusters…</h1>
         <div class="progress-track">
           <div id="progress-bar" class="progress-fill"></div>
@@ -24,13 +28,45 @@
       </div>
     </div>
 
-    <!-- Top HUD -->
+    <!-- Top HUD: Mode + Always-Visible Recruiter Pills + Controls -->
     <header class="hud-top">
       <div class="hud-left">
         <div class="hud-badge">
           <span id="mode-dot" class="dot"></span>
           <span id="hud-mode-label">Space Portfolio · Orbit View</span>
         </div>
+
+        <div class="recruiter-pills" role="group" aria-label="Quick contact links">
+          <a id="link-cv" class="pill-link accent" href="#" target="_blank" rel="noopener noreferrer" download>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="12" y1="18" x2="12" y2="12" />
+              <polyline points="9 15 12 18 15 15" />
+            </svg>
+            <span id="link-cv-label">CV</span>
+          </a>
+          <a id="link-github" class="pill-link" href="#" target="_blank" rel="noopener noreferrer">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5a12 12 0 0 0-3.79 23.4c.6.11.82-.26.82-.58v-2.1c-3.34.73-4.04-1.6-4.04-1.6-.55-1.39-1.34-1.76-1.34-1.76-1.1-.75.08-.73.08-.73 1.21.08 1.85 1.24 1.85 1.24 1.08 1.85 2.83 1.32 3.52 1 .11-.78.42-1.31.76-1.62-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.17 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.17.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z" />
+            </svg>
+            <span>GitHub</span>
+          </a>
+          <a id="link-linkedin" class="pill-link" href="#" target="_blank" rel="noopener noreferrer">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M4.98 3.5A2.5 2.5 0 1 1 0 3.5a2.5 2.5 0 0 1 4.98 0ZM.5 8h4v14h-4V8Zm7.5 0h3.8v2h.05c.53-1 1.84-2.05 3.79-2.05 4.05 0 4.8 2.66 4.8 6.13V22h-4v-6.9c0-1.65-.03-3.77-2.3-3.77-2.3 0-2.65 1.8-2.65 3.65V22H8V8Z" />
+            </svg>
+            <span>LinkedIn</span>
+          </a>
+          <button id="link-email" type="button" class="pill-link">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <polyline points="22,6 12,13 2,6" />
+            </svg>
+            <span>Email</span>
+          </button>
+        </div>
+
         <div id="proximity-pill" class="proximity-pill" hidden></div>
       </div>
 
@@ -42,6 +78,18 @@
         <button id="hud-land-btn" type="button" class="hud-action" hidden>
           <span id="hud-land-btn-text">Land on Moon</span>
         </button>
+        <button id="audio-btn" type="button" class="icon-btn" aria-pressed="false" title="Enable sound effects (muted by default)">
+          <svg id="audio-icon-muted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+          <svg id="audio-icon-on" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+        </button>
         <div class="lang-toggle" role="group" aria-label="Language selector">
           <button id="lang-en" type="button" class="active" aria-pressed="true">EN</button>
           <button id="lang-fr" type="button" aria-pressed="false">FR</button>
@@ -49,7 +97,7 @@
       </div>
     </header>
 
-    <!-- Flight Telemetry + 3D Up/Down Controls (visible in Pilot mode) -->
+    <!-- Flight Telemetry + 3D Up/Down Bar -->
     <div id="flight-hud" class="flight-hud" hidden>
       <div class="telem-item">
         <span id="lbl-speed" class="telem-label">SPD</span>
@@ -82,19 +130,48 @@
 
     <div id="hud-warning" class="hud-warning" hidden></div>
 
-    <!-- Pop-Up Orbit Action Button (appears when approaching a planet or actively orbiting) -->
+    <!-- Live Clickable Radar Minimap -->
+    <div id="radar-wrap" class="radar-wrap" aria-label="Orbital radar minimap">
+      <canvas id="radar-canvas" width="144" height="144"></canvas>
+      <span id="radar-title" class="radar-title">RADAR</span>
+    </div>
+
+    <!-- Right-Hand Planet Dossier / Satellite Transmission Card -->
+    <aside id="dossier-panel" class="dossier-panel" hidden aria-live="polite">
+      <div class="dossier-header">
+        <div>
+          <p id="dossier-kicker" class="dossier-kicker"></p>
+          <h2 id="dossier-title"></h2>
+          <p id="dossier-subtitle" class="dossier-subtitle"></p>
+        </div>
+        <button id="dossier-close" type="button" class="icon-btn" aria-label="Close panel">✕</button>
+      </div>
+      <div id="dossier-body" class="dossier-body"></div>
+    </aside>
+
+    <!-- Pop-Up Orbit + Open Info Action Cluster (when near a planet or actively orbiting) -->
     <div id="orbit-prompt" class="orbit-prompt" hidden>
       <button id="orbit-prompt-btn" type="button" class="orbit-prompt-btn">
         <span class="orbit-ring-icon" aria-hidden="true">◎</span>
         <span id="orbit-prompt-text">Orbit Moon</span>
         <kbd>O</kbd>
       </button>
+      <button id="dossier-prompt-btn" type="button" class="orbit-prompt-btn secondary">
+        <span id="dossier-prompt-text">Open Info</span>
+        <kbd>I</kbd>
+      </button>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" hidden role="status" aria-live="polite">
+      <span id="toast-text"></span>
+      <a id="toast-link" href="#" hidden></a>
     </div>
 
     <!-- Subtle Contextual Control Hint -->
     <p id="hud-hint" class="hud-hint"></p>
 
-    <!-- Bottom Focus Bar (exact order, starts active on System) -->
+    <!-- Bottom Quick-Jump Focus Bar -->
     <nav id="focus-bar" class="focus-bar" aria-label="Navigate solar system">
       <button type="button" data-focus="rocket" data-i18n="rocket" data-i18n-title="rocket">Rocket</button>
       <button type="button" data-focus="system" class="active" data-i18n="system" data-i18n-title="system">System</button>
