@@ -615,22 +615,26 @@ body {
 }
 
 .profile-avatar {
-  width: 96px;
-  height: 96px;
+  width: 150px;
+  height: 150px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid rgba(255, 210, 140, 0.5);
-  margin-bottom: 1rem;
+  border: 0px solid rgba(255, 210, 140, 0.5);
+  object-position: bottom;   /* centers horizontally & vertically (50% 50%) */
   display: block;
+  margin: 1rem auto 0rem; 
 }
 
 .link-qr {
   width: 110px;
   height: 110px;
   border-radius: 8px;
-  background: #fff;
-  padding: 6px;
+  background: transparent;
+  padding: 0px;
+  border-radius: 6px;
   margin-top: 8px;
+  filter: invert(1) hue-rotate(180deg);
+  mix-blend-mode: screen;
   display: block;
 }
 
@@ -644,7 +648,7 @@ body {
 }
 
 .md-body h2 {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
   color: var(--accent);
   margin: 0 0 10px;
@@ -653,18 +657,33 @@ body {
 }
 
 .md-body h3 {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 650;
   color: var(--accent-cool);
   margin: 16px 0 6px;
 }
 
 .md-body h4 {
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 650;
   color: #ffffff;
   margin: 12px 0 4px;
 }
+
+.md-body h5 { 
+  font-size: 13px; 
+  font-weight: 600; 
+  color: #d1d7e5; 
+  margin: 10px 0 4px; }
+
+.md-body h6 { 
+  font-size: 11.5px; 
+  font-weight: 600; 
+  color: var(--muted); 
+  text-transform: uppercase; 
+  letter-spacing: 0.06em; 
+  margin: 8px 0 3px; }
+
 
 .md-body p {
   margin-bottom: 10px;

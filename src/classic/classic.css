@@ -267,9 +267,9 @@ a:hover {
 }
 
 .avatar-frame {
-  width: 124px;
-  height: 124px;
-  border-radius: 50%;
+  width: 150px;
+  height: 200px;
+  border-radius: 10%;
   overflow: hidden;
   border: 2px solid rgba(255, 204, 102, 0.55);
   background: #101b32;
@@ -629,7 +629,7 @@ a:hover {
   width: 164px;
   height: 164px;
   border-radius: 12px;
-  background: #fff;
+  background: transparent;
   padding: 8px;
   display: block;
 }

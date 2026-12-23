@@ -73,7 +73,7 @@ let cachedLinksData = null;
 const profileImg = document.getElementById('profile-img');
 const avatarFallback = document.getElementById('avatar-fallback');
 if (profileImg && avatarFallback) {
-  profileImg.src = resolveAsset('images/profile.jpg');
+  profileImg.src = resolveAsset('images/profile_picture_hike.jpg');
   profileImg.addEventListener('error', () => {
     profileImg.hidden = true;
     avatarFallback.hidden = false;

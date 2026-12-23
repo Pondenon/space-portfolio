@@ -59,7 +59,7 @@
         "en": "Send an email",
         "fr": "Envoyer un e-mail"
       },
-      "url": "mailto:venenciejeremy@example.com"
+      "url": "mailto:venenciejeremy@gmail.com"
     }
   ],
   "satellites": {
@@ -107,16 +107,16 @@
             "fr": "Échanger autour de stages IA / Data Science / HPC"
           },
           "url": "https://www.linkedin.com/in/jeremy-venencie",
-          "qr" : "/space-portfolio/images/linkedin-qr.png"
+          "qr" : "/space-portfolio/images/linkedin_qr_code.png"
         },
         {
           "icon": "email",
           "label": { "en": "Send an Email", "fr": "Envoyer un e-mail" },
           "description": {
-            "en": "Direct contact",
-            "fr": "Contact direct"
+            "en": "Direct contact: venenciejeremy@gmail.com | jeremy.venencie@etu.inp-n7.fr",
+            "fr": "Contact direct: venenciejeremy@gmail.com | jeremy.venencie@etu.inp-n7.fr"
           },
-          "url": "mailto:REPLACE_WITH_YOUR_EMAIL@example.com"
+          "url": "mailto:venenciejeremy@gmail.com"
         },
         {
           "icon": "github",
@@ -143,17 +143,17 @@
           "icon": "github",
           "label": { "en": "Shazam (Audio Fingerprinting)", "fr": "Shazam (Empreinte audio)" },
           "description": {
-            "en": "Python · TIPE 2025 · 90% accuracy on 7s clips",
-            "fr": "Python · TIPE 2025 · 90% de réussite sur 7s"
+            "en": "Python · TIPE 2025 · Identifies song from a 7-second audio clip with 90% accuracy",
+            "fr": "Python · TIPE 2025 · Identifie une chanson à partir d'un extrait audio de 7 secondes avec 90% de précision"
           },
           "url": "https://github.com/Pondenon/Shazam-TIPE"
         },
         {
           "icon": "github",
-          "label": { "en": "Splendor (Multiplayer)", "fr": "Splendor (Multijoueur)" },
+          "label": { "en": "Splendor (Board Game)", "fr": "Splendor (Jeu de plateau)" },
           "description": {
-            "en": "Python · Tkinter strategy board game",
-            "fr": "Python · Jeu de stratégie Tkinter"
+            "en": "Python / Tkinter · Multiplayer strategy board game",
+            "fr": "Python / Tkinter · Jeu de stratégie multijoueur"
           },
           "url": "https://github.com/pondenon"
         },
@@ -161,8 +161,8 @@
           "icon": "github",
           "label": { "en": "Sudoku Generator & Solver", "fr": "Sudoku (Générateur & Solveur)" },
           "description": {
-            "en": "Python · Multiple difficulty levels",
-            "fr": "Python · Plusieurs niveaux de difficulté"
+            "en": "Python / Tkinter · Generates and solves Sudoku puzzles with multiple difficulty levels",
+            "fr": "Python / Tkinter · Génère et résout des grilles de Sudoku avec plusieurs niveaux de difficulté"
           },
           "url": "https://github.com/Pondenon/Python-Sudoku-App"
         },
@@ -170,8 +170,8 @@
           "icon": "github",
           "label": { "en": "Multilingual Wordle", "fr": "Wordle Multilingue" },
           "description": {
-            "en": "Python · EN / FR / DE / ES",
-            "fr": "Python · EN / FR / DE / ES"
+            "en": "Python / Tkinter · Wordle game supporting English, French, German, and Spanish",
+            "fr": "Python / Tkinter · Jeu Wordle prenant en charge l'anglais, le français, l'allemand et l'espagnol"
           },
           "url": "https://github.com/Pondenon/Python-Wordle-App"
         }

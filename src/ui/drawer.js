@@ -97,6 +97,15 @@ export function createDrawer({ getLang, onToggleState }) {
     } else {
       infoPane.innerHTML = parseMarkdownToHtml(t.drawerMissingMd(result.relPath));
     }
+
+    if (currentSection === 'moon') {
+      const avatar = document.createElement('img');
+      avatar.src = `${import.meta.env.BASE_URL}images/profile_picture.jpg`;
+      avatar.alt = 'Profile';
+      avatar.className = 'profile-avatar';
+      infoPane.prepend(avatar);
+  }
+
     sourceHint.textContent = t.drawerSourceFile(result.relPath);
   }
 

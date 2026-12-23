@@ -184,12 +184,12 @@ export function parseMarkdownToHtml(markdown) {
       continue;
     }
 
-    const heading = line.match(/^(#{1,3})\s+(.*)$/);
+  const heading = line.match(/^(#{1,5})\s+(.*)$/);
     if (heading) {
       flushParagraph();
       closeLists();
       const level = heading[1].length;
-      const tag = level === 1 ? 'h2' : level === 2 ? 'h3' : 'h4';
+      const tag = `h${level + 1}`; // #->h2, ##->h3, ###->h4, ####->h5, #####->h6
       out.push(`<${tag}>${renderInline(heading[2])}</${tag}>`);
       continue;
     }

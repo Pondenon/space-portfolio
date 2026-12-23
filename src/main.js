@@ -420,6 +420,7 @@ const _qOrbit = new THREE.Quaternion();
 
 function startLoop() {
   let lastMode = rocket.state.mode;
+  let lastOrbitKey = null;
 
   function animate() {
     requestAnimationFrame(animate);
@@ -449,6 +450,16 @@ function startLoop() {
       lastMode = rocket.state.mode;
       hud.updateModeUI(lang, isPilotMode, rocket.state);
     }
+
+    const orbitKey =
+      rocket.state.mode === 'orbiting' ? rocket.state.orbitPlanet?.id || null : null;
+
+    if (orbitKey && orbitKey !== lastOrbitKey && orbitKey !== 'gargantua') {
+      if (!drawer.isOpen()) {
+        drawer.openSection(orbitKey);
+      }
+    }
+    lastOrbitKey = orbitKey;
 
     // 3. Camera logic
     if (isPilotMode) {
