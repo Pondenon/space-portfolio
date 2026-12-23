@@ -11,6 +11,7 @@ const ICONS = {
   linkedin: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5A2.48 2.48 0 1 1 5 8.46a2.48 2.48 0 0 1-.02-4.96zM3 9.75h4v11.5H3V9.75zm6.5 0h3.83v1.57h.05c.53-1.01 1.84-2.07 3.79-2.07 4.05 0 4.8 2.67 4.8 6.13v5.87h-4v-5.2c0-1.24-.02-2.84-1.73-2.84-1.73 0-2 1.35-2 2.75v5.29h-4V9.75z"/></svg>`,
   email: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>`,
   link: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg>`,
+  youtube: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>`,
 };
 
 function escapeHtml(str) {
@@ -152,6 +153,7 @@ function renderLinksSections(linksData, lang) {
   const contactCardsEl = document.getElementById('contact-cards');
   const qrWrapEl = document.getElementById('contact-qr-wrap');
   const contactLayoutEl = document.getElementById('contact-layout');
+  const videosWrapEl = document.getElementById('contact-videos'); // <-- add this line
 
   if (!linksData) {
     if (contactCardsEl) {
@@ -246,6 +248,38 @@ function renderLinksSections(linksData, lang) {
         qrWrapEl.hidden = true;
         contactLayoutEl.classList.remove('has-qr');
       }
+    }
+  }
+  if (videosWrapEl) {
+    const videoItems = Array.isArray(linksData.classicVideos) ? linksData.classicVideos : [];
+    if (videoItems.length) {
+      videosWrapEl.innerHTML = `
+        <h3>${escapeHtml(t.videosHeading)}</h3>
+        <div class="contact-videos-list">
+          ${videoItems
+            .map((item) => {
+              const { href, extra } = linkAttrs(item);
+              const icon = ICONS[item.icon] || ICONS.link;
+              const label = pickLocalized(item.label, lang);
+              const desc = pickLocalized(item.description, lang);
+              return `
+                <a href="${escapeHtml(href)}" ${extra} class="card contact-row">
+                  <span class="contact-icon">${icon}</span>
+                  <div class="contact-copy">
+                    <strong>${escapeHtml(label)}</strong>
+                    ${desc ? `<span>${escapeHtml(desc)}</span>` : ''}
+                  </div>
+                  <span class="contact-cta">${escapeHtml(t.openExternal)} ↗</span>
+                </a>
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+      videosWrapEl.hidden = false;
+    } else {
+      videosWrapEl.innerHTML = '';
+      videosWrapEl.hidden = true;
     }
   }
 }

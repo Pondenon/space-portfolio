@@ -71,6 +71,8 @@ export const CLASSIC_STRINGS = {
     footerCopy: '© 2026 Jeremy Venencie — Built with Vite',
     footer3d: 'Explore 3D Space Portfolio',
     footerPrint: 'Print / Save PDF',
+
+    videosHeading: 'Videos',
   },
 
   fr: {
@@ -145,5 +147,7 @@ export const CLASSIC_STRINGS = {
     footerCopy: '© 2026 Jeremy Venencie — Propulsé par Vite',
     footer3d: 'Explorer le Portfolio 3D',
     footerPrint: 'Imprimer / Enregistrer PDF',
+
+    videosHeading: 'Vidéos',
   },
 };

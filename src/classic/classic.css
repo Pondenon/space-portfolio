@@ -795,4 +795,19 @@ a:hover {
     color: #1d4ed8;
     text-decoration: none;
   }
+
+  .contact-videos {
+  margin-top: 24px;
+}
+
+.contact-videos h3 {
+  margin: 0 0 12px;
+}
+
+.contact-videos-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 }

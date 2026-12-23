@@ -177,5 +177,33 @@
         }
       ]
     }
-  }
+  }, 
+
+  "classicVideos": [
+    {
+      "icon": "youtube",
+      "label": {
+        "en": "Elevator Pitch",
+        "fr": "Présentation"
+      },
+      "description": {
+        "en": "Elevator pitch video – assignment for ENSEEIHT course",
+        "fr": "Vidéo de présentation – devoir pour le cours ENSEEIHT"
+      },
+      "url": "https://youtube.com/watch?v=u8uPjEVBhf0"
+    },
+    {
+      "icon": "youtube",
+      "label": {
+        "en": "Japanese Presentation",
+        "fr": "Présentation en japonais"
+      },
+      "description": {
+        "en": "Japanese presentation video – assignment for ENSEEIHT course",
+        "fr": "Vidéo de présentation japonais – devoir pour le cours ENSEEIHT"
+      },
+      "url": "https://youtube.com/watch?v=gfPPfu0LJXk"
+    }
+  ]
+
 }
