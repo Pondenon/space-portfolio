@@ -9,5 +9,6 @@ export default defineConfig({
   input: {
     main: resolve(projectRoot, 'index.html'),
     classic: resolve(projectRoot, 'classic.html'),
+    ppp: resolve(projectRoot, 'ppp.html'),
   },
 });

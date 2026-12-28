@@ -1,0 +1,6 @@
+J’ai analysé des offres réelles de postes d’ingénieur et de stages de fin d’études pour identifier les attentes des employeurs. Ces exemples servent de repères pour les compétences à développer, plutôt que d’une liste de candidatures envoyées.
+
+- **Thales** *(IA & développement logiciel · La Ferté-Saint-Aubin)* — Outils d’IA pour le cycle logiciel (génération de code, tests automatisés, analyse de données). Prototypage de PoC et présentation devant des équipes pluridisciplinaires. ([Voir l’offre](https://careers.thalesgroup.com/fr/fr/job/R0345195/STAGE-Ing%C3%A9nieur-IA-D%C3%A9veloppement-Logiciel-H-F))
+- **CNES** *(Centres de mission spatiale · Toulouse)* — Analyse de données et de journaux d’événements pour la détection précoce d’anomalies et la maintenance prédictive. Prototypage itératif, fiabilité opérationnelle (MicroCarb / TRISHNA) et travail en équipe. ([Voir l’offre](https://recrutement.cnes.fr/fr/annonce/4685129-stage-mise-en-%C5%93uvre-dia-exploitation-des-centres-de-mission-spatiale-hf-31400-toulouse))
+
+Ces exemples confirment le besoin d’expérience pratique en IA appliquée, analyse de données, tests automatisés et déploiement fiable, en complément des bases en programmation, mathématiques et systèmes que j’ai déjà acquises.

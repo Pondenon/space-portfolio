@@ -34,6 +34,9 @@ export const CLASSIC_STRINGS = {
     expKicker: 'WORK & VOLUNTEERING',
     expTitle: 'Experiences & Civic Engagement',
 
+    navPpp: 'PPP',
+    pppCta: 'Open PPP Career Project →',
+
     mobKicker: 'INTERNATIONAL OUTLOOK',
     mobTitle: 'Mobility Wishes',
     classicOnlyBadge: 'Classic View Exclusive',
@@ -109,6 +112,9 @@ export const CLASSIC_STRINGS = {
 
     expKicker: 'EXPÉRIENCES & ENGAGEMENT',
     expTitle: 'Expériences & Engagement Citoyen',
+
+    navPpp: 'PPP',
+    pppCta: 'Ouvrir le Projet PPP →',
 
     mobKicker: 'OUVERTURE INTERNATIONALE',
     mobTitle: 'Vœux de Mobilité',

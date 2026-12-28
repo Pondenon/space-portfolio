@@ -340,7 +340,7 @@ if (navToggle && siteNav) {
 }
 
 // Highlight active section link on scroll
-const navLinks = Array.from(document.querySelectorAll('.site-nav a'));
+const navLinks = Array.from(document.querySelectorAll('.site-nav a[href^="#"]'));
 const observedSections = navLinks
   .map((a) => document.querySelector(a.getAttribute('href')))
   .filter(Boolean);

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jeremy Venencie — PPP Career Project</title>
+    <meta
+      name="description"
+      content="Personal & Professional Project (PPP) of Jeremy Venencie — Toulouse INP – ENSEEIHT (HPC & Big Data)."
+    />
+    <meta name="theme-color" content="#060a14" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23070b18'/%3E%3Cpath d='M32 10c7 10 10 20 10 30H22c0-10 3-20 10-30z' fill='%23f4f1ea'/%3E%3Cpath d='M32 10c4 6 7 12 8.6 18H23.4C25 22 28 16 32 10z' fill='%23cc1e1e'/%3E%3Cpath d='M22 36l-7 12 9-4zm20 0l7 12-9-4z' fill='%23cc1e1e'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <header class="site-header" id="site-header">
+      <div class="header-inner">
+        <a href="./classic.html" class="brand" aria-label="Jeremy Venencie — Classic View">
+          <svg class="brand-mark" width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="30" fill="#101a30" stroke="rgba(255,204,102,0.45)" stroke-width="2" />
+            <path d="M32 12c6.5 9.5 9.5 19 9.5 28H22.5c0-9 3-18.5 9.5-28z" fill="#f4f1ea" />
+            <path d="M32 12c3.8 5.5 6.5 11.2 8 16.5H24c1.5-5.3 4.2-11 8-16.5z" fill="#cc1e1e" />
+            <path d="M22.5 35l-6.5 11 8.5-3.5zm19 0l6.5 11-8.5-3.5z" fill="#cc1e1e" />
+          </svg>
+          <span>Jeremy Venencie</span>
+        </a>
+
+        <nav class="site-nav" id="site-nav" aria-label="Sections">
+          <a href="./classic.html#education" data-nav="education">Education</a>
+          <a href="./classic.html#projects" data-nav="projects">Projects</a>
+          <a href="./classic.html#experiences" data-nav="experiences">Experiences</a>
+          <a href="./classic.html#mobility" data-nav="mobility">Mobility</a>
+          <a href="./ppp.html" class="is-active" aria-current="page">PPP</a>
+          <a href="./classic.html#contact" data-nav="contact">Contact</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="./classic.html" class="btn-3d" id="btn-back-classic">
+            <span aria-hidden="true">←</span>
+            <span id="label-back-classic">Classic</span>
+          </a>
+
+          <a href="./" class="btn-3d" id="btn-back-3d">
+            <span aria-hidden="true">▲</span>
+            <span id="label-back-3d">3D View</span>
+          </a>
+
+          <div class="lang-toggle" role="group" aria-label="Language selector">
+            <button id="ppp-lang-en" type="button" class="active" aria-pressed="true">EN</button>
+            <button id="ppp-lang-fr" type="button" aria-pressed="false">FR</button>
+          </div>
+
+          <button
+            id="nav-toggle"
+            class="nav-toggle"
+            type="button"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="site-nav"
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="page-main ppp-page">
+      <!-- Intro / Hero -->
+      <section class="ppp-hero">
+        <p class="eyebrow" id="ppp-kicker">PERSONAL &amp; PROFESSIONAL PROJECT · S7</p>
+        <h1 id="ppp-title">PPP — Career Project</h1>
+        <p class="hero-lead" id="ppp-subtitle"></p>
+
+        <div id="ppp-jump-links" class="chip-row ppp-jump-row" aria-label="Jump to PPP section"></div>
+      </section>
+
+      <!-- Rendered dynamically from public/content/ppp.json -->
+      <div id="ppp-sections" class="ppp-sections">
+        <p class="muted-note">Loading PPP documents…</p>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p id="ppp-footer-copy">© 2026 Jeremy Venencie</p>
+        <div class="footer-links">
+          <a href="./classic.html" id="ppp-footer-classic">Classic View</a>
+          <a href="./" id="ppp-footer-3d">3D Space Portfolio</a>
+          <button type="button" id="print-btn" class="link-btn">Print / Save PDF</button>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/classic/ppp.js"></script>
+  </body>
+</html>
