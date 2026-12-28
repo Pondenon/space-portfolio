@@ -104,6 +104,36 @@ function addClickHitSphere(parent, radius, focusId) {
   return hit;
 }
 
+export function applyPlanetBrightness(root, factor) {
+  root.traverse((obj) => {
+    if (!obj.isMesh || !obj.material) return;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+
+    for (const mat of mats) {
+      if (!mat.userData.orig) {
+        mat.userData.orig = {
+          color: mat.color ? mat.color.clone() : null,
+          emissiveIntensity: mat.emissiveIntensity ?? 1,
+          envMapIntensity: mat.envMapIntensity ?? 1,
+        };
+      }
+
+      if (mat.color && mat.userData.orig.color) {
+        mat.color.copy(mat.userData.orig.color).multiplyScalar(factor);
+      }
+      if ('emissiveIntensity' in mat) {
+        mat.emissiveIntensity = mat.userData.orig.emissiveIntensity * (factor * 0.75);
+      }
+      if ('envMapIntensity' in mat) {
+        mat.envMapIntensity = Math.min(0.15, mat.userData.orig.envMapIntensity * factor);
+      }
+      mat.needsUpdate = true;
+    }
+  });
+}
+
+
+
 export async function loadSpaceAssets(scene, callbacks = {}) {
   const { onFileStart, onFileDone, onError } = callbacks;
   const loader = new GLTFLoader();

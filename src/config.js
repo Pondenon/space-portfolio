@@ -168,6 +168,8 @@ export const BLOOM_CONFIG = {
   threshold: 0.96,
 };
 
+export const PLANET_BRIGHTNESS = 0.65; // 1.0 = default, 0.5–0.75 = softer detail
+
 export const STARFIELD_CONFIG = {
   count: 2600,
   minRadius: 1150,

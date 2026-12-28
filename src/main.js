@@ -7,10 +7,10 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-import { BLOOM_CONFIG, CAMERA_CONFIG, STARFIELD_CONFIG } from './config.js';
+import { BLOOM_CONFIG, CAMERA_CONFIG, STARFIELD_CONFIG, PLANET_BRIGHTNESS } from './config.js';
 import { detectInitialLang, saveLang, TRANSLATIONS } from './i18n.js';
 import { loadLinksData } from './content/loader.js';
-import { loadSpaceAssets } from './scene/planets.js';
+import { loadSpaceAssets, applyPlanetBrightness } from './scene/planets.js';
 import { createRocketController } from './scene/rocket.js';
 import { createDrawer } from './ui/drawer.js';
 import { createHud } from './ui/hud.js';
@@ -393,6 +393,12 @@ async function boot() {
       hud.showLoaderError(t.loaderError(files));
     },
   });
+
+  // Apply brightness multiplier to all planets before first render
+  for (const planet of assets.planetList) {
+    applyPlanetBrightness(planet.model, PLANET_BRIGHTNESS);
+  }
+
 
   rocket = createRocketController({
     scene,
