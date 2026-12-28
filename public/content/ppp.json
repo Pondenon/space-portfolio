@@ -180,20 +180,19 @@
         },
         {
           "type": "pdf",
-          "preview": true,
           "download": true,
           "title": { "en": "PPP Jury Presentation (PDF)", "fr": "Présentation Jury PPP (PDF)" },
-          "description": { "en": "", "fr": "" },
-          "meta": { "en": "PDF", "fr": "PDF" },
-          "url": ""
+          "description": { "en": "Final PDF slides for the oral defense.", "fr": "Diaporama PDF final pour la soutenance." },
+          "meta": { "en": "PDF · Final", "fr": "PDF · Final" },
+          "url": "Presentation_PPP.pdf"
         },
         {
           "type": "doc",
           "download": true,
           "title": { "en": "PPP Jury Presentation (PPTX)", "fr": "Présentation Jury PPP (PPTX)" },
-          "description": { "en": "", "fr": "" },
+          "description": { "en": "Editable PPTX source deck.", "fr": "Version source PowerPoint." },
           "meta": { "en": "PPTX", "fr": "PPTX" },
-          "url": ""
+          "url": "Presentation_PPP.pptx"
         },
         {
           "type": "badge",
