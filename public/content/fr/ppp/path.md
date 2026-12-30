@@ -15,6 +15,5 @@ Le HPC & Big Data réunit rigueur mathématique, résolution de problèmes compl
 ### Auto-évaluation
 - **Atouts :** Bases solides en mathématiques et algorithmique, pensée système, pédagogie (*Les Sherpas*) et adaptabilité interculturelle (Hong Kong, Japon, Paris 2024).
 - **Axes de progression :** Pratique C++ et frameworks parallèles/GPU (OpenMP, MPI, CUDA), outils ML distribués (DDP/FSDP, MLOps) et synthèse claire face à des interlocuteurs non techniques.
-- **MBTI :** [À COMPLÉTER : type en 4 lettres + 1 phrase sur votre approche du travail en équipe.]
 
 > **Démarche :** J’applique une approche *design thinking* : explorer différentes voies, identifier mes priorités, tester mes hypothèses par des échanges et des projets, puis affiner mon plan.
