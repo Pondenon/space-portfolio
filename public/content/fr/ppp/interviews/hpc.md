@@ -1,5 +1,5 @@
-- **Source & Date :** [À COMPLÉTER : Plateforme / Canal · Date]
-- **Identité :** [À COMPLÉTER : Nom ou Anonyme · Organisation / Secteur · Pays]
+- **Source & Date :** Reddit · 28 dec
+- **Identité :** Anonyme · États-Unis
 
 ---
 
