@@ -1,77 +1,38 @@
 {
   "subtitle": {
-    "en": "Personal Professional Project · 2026–2027",
-    "fr": "Projet Personnel et Professionnel · 2026–2027"
+    "en": "Documents and field research supporting my Personal & Professional Project (PPP) at Toulouse INP – ENSEEIHT (HPC & Big Data), targeting AI, Data Science, and Scientific Computing roles.",
+    "fr": "Documents et retours terrain de mon Projet Personnel et Professionnel (PPP) à Toulouse INP – ENSEEIHT (HPC & Big Data), orienté IA, Data Science et calcul scientifique."
   },
   "highlights": [
     {
-      "label": { "en": "Career Objective", "fr": "Objectif" },
-      "value": { "en": "HPC × AI & Data Engineering", "fr": "HPC × IA & Data Science" }
+      "label": { "en": "Target Track", "fr": "Objectif" },
+      "value": { "en": "AI / Data Science / HPC", "fr": "IA / Data Science / HPC" }
     },
     {
-      "label": { "en": "Track", "fr": "Filière" },
-      "value": { "en": "SN — HPC & Big Data (ENSEEIHT)", "fr": "SN — HPC & Big Data (ENSEEIHT)" }
+      "label": { "en": "School", "fr": "École" },
+      "value": { "en": "Toulouse INP – ENSEEIHT (SN)", "fr": "Toulouse INP – ENSEEIHT (SN)" }
     },
     {
-      "label": { "en": "Mobility Dossier", "fr": "Mobilité 2027/28" },
-      "value": { "en": "Polytechnique Montréal · NTU · UPC (BSC)", "fr": "Polytechnique Montréal · NTU · UPC (BSC)" }
-    },
-    {
-      "label": { "en": "Mentor Interviews", "fr": "Entretiens mentors" },
-      "value": { "en": "3 / 3 completed (Reddit, 28 Dec 2026)", "fr": "3 / 3 réalisés (Reddit, 28 déc. 2026)" }
+      "label": { "en": "Oral Deck", "fr": "Support oral" },
+      "value": { "en": "7 slides max (EN / FR)", "fr": "7 diapositives max (EN / FR)" }
     }
   ],
   "sections": [
     {
       "id": "path",
-      "kicker": { "en": "01 · CAREER PATH", "fr": "01 · PARCOURS" },
+      "kicker": { "en": "01 · SELF-ASSESSMENT", "fr": "01 · BILAN" },
       "title": { "en": "Finding my direction", "fr": "Trouver ma voie" },
-      "description": {
-        "en": "How I moved from programming and signal processing toward High-Performance Computing & Big Data.",
-        "fr": "Comment je suis passé de la programmation et du traitement du signal au Calcul Haute Performance & Big Data."
-      },
       "items": []
     },
     {
       "id": "research",
-      "kicker": { "en": "02 · MARKET BENCHMARK", "fr": "02 · ÉTUDE DU MARCHÉ" },
-      "title": { "en": "Industry research", "fr": "Étude sectorielle & métiers" },
-      "description": {
-        "en": "Benchmark engineering internships reviewed to identify employer expectations.",
-        "fr": "Offres de stages d’ingénieur analysées comme repères des attentes des employeurs."
-      },
-      "items": [
-        {
-          "type": "link",
-          "title": {
-            "en": "Thales — AI & Software Engineering Intern (La Ferté-Saint-Aubin)",
-            "fr": "Thales — Stage Ingénieur IA & Développement Logiciel (La Ferté-Saint-Aubin)"
-          },
-          "description": {
-            "en": "AI tools for software workflows, automated testing, data analysis, and PoC prototyping.",
-            "fr": "Outils IA pour le développement logiciel, tests automatisés, analyse de données et prototypage de PoC."
-          },
-          "meta": { "en": "Ref. R0345195", "fr": "Réf. R0345195" },
-          "url": "https://careers.thalesgroup.com/fr/fr/job/R0345195/STAGE-Ing%C3%A9nieur-IA-D%C3%A9veloppement-Logiciel-H-F"
-        },
-        {
-          "type": "link",
-          "title": {
-            "en": "CNES — AI for Space Mission Centers (Toulouse)",
-            "fr": "CNES — Stage Mise en œuvre d'IA, Centres de Mission Spatiale (Toulouse)"
-          },
-          "description": {
-            "en": "Event-log analysis, anomaly detection, predictive maintenance, and deployment on MicroCarb / TRISHNA.",
-            "fr": "Analyse de journaux, détection d'anomalies, maintenance prédictive et déploiement sur MicroCarb / TRISHNA."
-          },
-          "meta": { "en": "5–6 mo · Toulouse", "fr": "5–6 mois · Toulouse" },
-          "url": "https://recrutement.cnes.fr/fr/annonce/4685129-stage-mise-en-%C5%93uvre-dia-exploitation-des-centres-de-mission-spatiale-hf-31400-toulouse"
-        }
-      ]
+      "kicker": { "en": "02 · MARKET & COMPANIES", "fr": "02 · MARCHÉ & ENTREPRISES" },
+      "title": { "en": "Industry research", "fr": "Étude du secteur" },
+      "items": []
     },
     {
       "id": "mentors",
-      "kicker": { "en": "FIELD RESEARCH", "fr": "RETOURS TERRAIN" },
+      "kicker": { "en": "03 · FIELD RESEARCH", "fr": "03 · RETOURS TERRAIN" },
       "title": { "en": "Mentor interviews", "fr": "Entretiens mentors" },
       "description": {
         "en": "Select a card below to read the full conversation directly underneath.",
@@ -90,8 +51,8 @@
             "fr": "Hygiène des données (~40 %), débogage d’entraînements (~30 %), mémoire GPU et détection de fuite de données."
           },
           "meta": {
-            "en": "Reddit · 28 Dec 2026 · Anonymous/Org",
-            "fr": "Reddit · 28 déc. 2026 · Anonyme/Org"
+            "en": "[EDIT: Source · Date · Anonymous/Org]",
+            "fr": "[À COMPLÉTER : Source · Date · Anonyme/Orga]"
           }
         },
         {
@@ -106,8 +67,8 @@
             "fr": "Solveurs numériques Python/C++, validation de substituts IA face au FP64 et clarification du besoin avant optimisation."
           },
           "meta": {
-            "en": "Reddit · 28 Dec 2026 · Anonymous/Org",
-            "fr": "Reddit · 28 déc. 2026 · Anonyme/Org"
+            "en": "[EDIT: Source · Date · Anonymous/Org]",
+            "fr": "[À COMPLÉTER : Source · Date · Anonyme/Orga]"
           }
         },
         {
@@ -122,90 +83,130 @@
             "fr": "Performance (~30 %), débogage (~30 %), CMake/infra (~25 %), accès mémoire et profilage séquentiel/OpenMP/CUDA."
           },
           "meta": {
-            "en": "Reddit · 28 Dec 2026 · Anonymous/Org",
-            "fr": "Reddit · 28 déc. 2026 · Anonyme/Org"
+            "en": "[EDIT: Source · Date · Anonymous/Org]",
+            "fr": "[À COMPLÉTER : Source · Date · Anonyme/Orga]"
           }
         }
       ]
     },
     {
       "id": "roadmap",
-      "kicker": { "en": "04 · ACTION PLAN", "fr": "04 · PLAN D'ACTION" },
-      "title": { "en": "My action plan", "fr": "Mon plan d'action" },
-      "description": {
-        "en": "",
-        "fr": ""
-      }
+      "kicker": { "en": "04 · ACTION PLAN", "fr": "04 · PLAN D’ACTION" },
+      "title": { "en": "My action plan", "fr": "Mon plan d’action" },
+      "items": []
     },
     {
       "id": "documents",
       "kicker": { "en": "05 · DOCUMENTS", "fr": "05 · DOCUMENTS" },
-      "title": { "en": "Documents", "fr": "Documents" },
-      "description": {
-        "en": "",
-        "fr": ""
-      },
+      "title": { "en": "Documents & experience", "fr": "Documents & expériences" },
       "items": [
         {
           "type": "cv",
           "download": true,
-          "title": { "en": "Curriculum Vitae — English", "fr": "Curriculum Vitae — Anglais" },
-          "description": { "en": "", "fr": "" },
+          "title": { "en": "CV — English (PDF)", "fr": "CV — Anglais (PDF)" },
+          "description": {
+            "en": "Updated English engineering resume.",
+            "fr": "CV ingénieur en anglais à jour."
+          },
           "meta": { "en": "EN · PDF", "fr": "EN · PDF" },
           "url": "CV_EN.pdf"
         },
         {
           "type": "cv",
           "download": true,
-          "title": { "en": "Curriculum Vitae — French", "fr": "Curriculum Vitae — Français" },
-          "description": { "en": "", "fr": "" },
+          "title": { "en": "CV — French (PDF)", "fr": "CV — Français (PDF)" },
+          "description": {
+            "en": "Updated French engineering resume.",
+            "fr": "CV ingénieur en français à jour."
+          },
           "meta": { "en": "FR · PDF", "fr": "FR · PDF" },
           "url": "CV_FR.pdf"
         },
         {
           "type": "doc",
           "download": true,
-          "title": { "en": "Sample Cover Letters (EN / FR)", "fr": "Lettres de motivation (EN / FR)" },
-          "description": { "en": "", "fr": "" },
-          "meta": { "en": "EN / FR · PDF", "fr": "EN / FR · PDF" },
-          "url": ""
+          "title": {
+            "en": "Tailored Cover Letter — CNES (Ref. 4685129)",
+            "fr": "Lettre de motivation ciblée — CNES (Réf. 4685129)"
+          },
+          "description": {
+            "en": "English cover letter for the target CNES role — switch the site to FR for the French version.",
+            "fr": "Version française adaptée à l’offre CNES ciblée — passez le site en EN pour la version anglaise."
+          },
+          "meta": { "en": "PDF · EN", "fr": "PDF · FR" },
+          "url": {
+            "en": "Cover_Letter_PPP.pdf",
+            "fr": "Lettre_de_Motivation_PPP.pdf"
+          }
+        },
+        {
+          "type": "link",
+          "title": {
+            "en": "Target Job Ad — CNES (Ref. 4685129)",
+            "fr": "Offre de stage ciblée — CNES (Réf. 4685129)"
+          },
+          "description": {
+            "en": "AI Implementation for Space Mission Center Operations (Toulouse).",
+            "fr": "Mise en œuvre d’IA — Exploitation des Centres de Mission Spatiale (Toulouse)."
+          },
+          "meta": { "en": "Job Ad · External", "fr": "Annonce · Lien externe" },
+          "url": "https://recrutement.cnes.fr/fr/annonce/4685129-stage-mise-en-%C5%93uvre-dia-exploitation-des-centres-de-mission-spatiale-hf-31400-toulouse"
         },
         {
           "type": "doc",
           "download": true,
-          "title": { "en": "Internship Report — Hotel YouWan (Japan, 2026)", "fr": "Rapport de stage — Hotel YouWan (Japon, 2026)" },
-          "description": { "en": "", "fr": "" },
-          "meta": { "en": "S6 · PDF", "fr": "S6 · PDF" },
-          "url": ""
+          "title": {
+            "en": "S6 Internship Report — Hotel YouWan",
+            "fr": "Rapport de stage S6 — Hotel YouWan"
+          },
+          "description": {
+            "en": "English report (Nikko, Japan · Jul–Aug 2026) — switch the site to FR for the French version.",
+            "fr": "Rapport en français (Nikko, Japon · juil.–août 2026) — passez le site en EN pour la version anglaise."
+          },
+          "meta": { "en": "PDF · EN", "fr": "PDF · FR" },
+          "url": {
+            "en": "Internship_Report_Japan_2026.pdf",
+            "fr": "Rapport_Stage_Japon_2026.pdf"
+          }
         },
         {
           "type": "pdf",
           "download": true,
-          "title": { "en": "PPP Jury Presentation (PDF)", "fr": "Présentation Jury PPP (PDF)" },
-          "description": { "en": "Final PDF slides for the oral defense.", "fr": "Diaporama PDF final pour la soutenance." },
+          "title": {
+            "en": "PPP Jury Presentation (PDF)",
+            "fr": "Présentation Jury PPP (PDF)"
+          },
+          "description": {
+            "en": "Final PDF slides for the oral defense.",
+            "fr": "Diaporama PDF final pour la soutenance."
+          },
           "meta": { "en": "PDF · Final", "fr": "PDF · Final" },
           "url": "Presentation_PPP.pdf"
         },
         {
           "type": "doc",
           "download": true,
-          "title": { "en": "PPP Jury Presentation (PPTX)", "fr": "Présentation Jury PPP (PPTX)" },
-          "description": { "en": "Editable PPTX source deck.", "fr": "Version source PowerPoint." },
+          "title": {
+            "en": "PPP Jury Presentation (PowerPoint)",
+            "fr": "Présentation Jury PPP (PowerPoint)"
+          },
+          "description": {
+            "en": "Editable PPTX source deck.",
+            "fr": "Version source PowerPoint."
+          },
           "meta": { "en": "PPTX", "fr": "PPTX" },
           "url": "Presentation_PPP.pptx"
         },
         {
-          "type": "badge",
-          "download": true,
-          "title": { "en": "TOEIC Score Report", "fr": "Attestation TOEIC" },
-          "description": { "en": "", "fr": "" },
-          "meta": { "en": "PDF", "fr": "PDF" },
-          "url": ""
-        },
-        {
           "type": "linkedin",
-          "title": { "en": "LinkedIn", "fr": "LinkedIn" },
-          "description": { "en": "", "fr": "" },
+          "title": {
+            "en": "LinkedIn Profile",
+            "fr": "Profil LinkedIn"
+          },
+          "description": {
+            "en": "Up-to-date professional profile.",
+            "fr": "Profil professionnel à jour."
+          },
           "meta": { "en": "EN / FR", "fr": "EN / FR" },
           "url": "https://www.linkedin.com/in/jeremy-venencie"
         }

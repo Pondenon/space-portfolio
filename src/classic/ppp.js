@@ -111,6 +111,12 @@ function resolveAsset(rawPath) {
   return `${BASE_URL}${raw.replace(/^\.?\//, '')}`;
 }
 
+function resolveLocalizedUrl(urlField, lang) {
+  if (!urlField) return '';
+  if (typeof urlField === 'string') return resolveAsset(urlField);
+  return resolveAsset(urlField[lang] || '');
+}
+
 function extractYouTubeId(url) {
   const raw = String(url || '').trim();
   if (!raw) return '';
@@ -175,7 +181,7 @@ function renderItemCard(item, lang, t, sectionId, idx) {
     `;
   }
 
-  const href = resolveAsset(item.url);
+  const href = resolveAsset(pickText(item.url, lang));
   const isAvailable = Boolean(href);
   const isInternal = href.startsWith('./classic.html') || href.startsWith('#');
   const isPdf = /\.pdf($|\?)/i.test(href);
